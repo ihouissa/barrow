@@ -14,6 +14,8 @@
   <img alt="licence: MIT" src="https://img.shields.io/badge/licence-MIT-118054?style=flat-square">
 </p>
 
+<p align="center"><a href="https://github.com/ihouissa/all-hands-build"><img src="docs/brand/allhandsbuild.svg" width="18" height="18" align="center" alt=""></a> Part of <a href="https://github.com/ihouissa/all-hands-build"><b>All Hands Build</b></a>: open-source construction software, built together.</p>
+
 <p align="center"><a href="#a-tour">A tour</a> · <a href="#start-it">Start it</a> · <a href="#build-it-with-us">Build it with us</a> · <a href="#what-it-cannot-do-yet">Limits</a> · <a href="#how-it-works">How it works</a></p>
 
 <p align="center"><img src="docs/screenshots/08-console-today.png" alt="The day on the console: what is on, the latest notes and the open issues"></p>
@@ -131,9 +133,9 @@ packages/shared   words, permissions and data shapes that all three use
 infra             Docker files, sign-in, speech service, sample people, photos and voices
 ```
 
-## The family
+## All Hands Build
 
-Five open-source apps for people who build things. They share one look, and each works alone.
+[All Hands Build](https://github.com/ihouissa/all-hands-build) is a family of five open-source apps for people who build things. They share one look, and each works alone.
 
 <table>
   <tr>
