@@ -1,0 +1,16 @@
+/*
+ * @barrow/ui stylesheet. An app imports this once:  @import "@barrow/ui/styles.css";
+ * Order matters: Tailwind, font, generated token variables, generated @theme mapping, then base rules.
+ * The tokens.generated.css and theme.generated.css files are produced by `pnpm tokens`; never edit them.
+ */
+@import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+@import "./tokens.generated.css";
+@import "./theme.generated.css";
+@import "./base.css";
+
+/* Scan the kit's own components for class names, wherever the consuming app lives. */
+@source "../";

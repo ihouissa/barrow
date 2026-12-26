@@ -1,0 +1,77 @@
+// The three things people do most in the console: turn a note into an issue, close an issue, send news.
+import { UiProvider } from '@barrow/ui';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const call = vi.fn();
+vi.mock('../src/api/client', () => ({ api: (...a: unknown[]) => call(...a), messageOf: (e: Error) => e.message, photoUrl: (p: string) => p, downloadFile: vi.fn() }));
+vi.mock('../src/session', () => {
+  const s = { companyId: 'c1', siteId: 's1', site: { id: 's1', areas: [] }, sites: [{ id: 's1', name: 'Harbour Lane', status: 'active', areas: [] }], can: () => true, today: '2026-03-14', timeZone: 'Pacific/Auckland', me: { user: { id: 'u' } } };
+  return { useCompany: () => s, useSession: () => s };
+});
+import { CloseIssue } from '../src/pages/IssuesPage';
+import { Compose, ReadersDialog } from '../src/pages/NewsPage';
+import { ToIssue } from '../src/pages/NotesPage';
+
+const show = (ui: React.ReactElement) => render(<UiProvider><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider></UiProvider>);
+let approval = 'none';
+beforeEach(() => {
+  approval = 'none';
+  call.mockReset().mockImplementation(async (path: string) => {
+    if (path.endsWith('/people')) return [{ userId: 'p1', name: 'Callum Reid', trade: 'Scaffolder' }];
+    if (path.endsWith('/news-policy')) return { newsApproval: approval };
+    if (path.endsWith('/readers')) return [{ userId: '1', name: 'Joe', employer: 'Builder', readAt: null }, { userId: '2', name: 'Mei', employer: 'Builder', readAt: '2026-03-13T20:00:00Z' }];
+    if (path.endsWith('/news-templates')) return [];
+    return { issueId: 'i1' };
+  });
+});
+const posted = () => call.mock.calls.filter(([, o]) => o?.method === 'POST');
+const choose = async (box: string | RegExp, option: string) => { await userEvent.click(screen.getByRole('combobox', { name: box })); await userEvent.click(await screen.findByRole('option', { name: option })); };
+
+it('a note becomes an issue once somebody says what it is', async () => {
+  show(<ToIssue note={{ id: 'n1', siteId: 's1', text: '', recording: { words: 'Rail is off' }, authorName: 'Joe' } as never} onClose={() => undefined} />);
+  expect(screen.getByText('Rail is off')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Make the issue' })).toBeDisabled();
+  await choose(/What is it/, 'Hazard');
+  await choose('Who fixes it?', 'Callum Reid, Scaffolder');
+  await userEvent.click(screen.getByRole('button', { name: 'Make the issue' }));
+  await waitFor(() => expect(posted()).toEqual([['/v1/notes/n1/issue', { method: 'POST', body: { kind: 'hazard', priority: 'normal', ownerUserId: 'p1' } }]]));
+});
+
+it('an issue cannot be closed without words', async () => {
+  const done = vi.fn();
+  show(<CloseIssue id="i1" onClose={done} />);
+  await userEvent.click(screen.getByRole('button', { name: 'Close the issue' }));
+  expect(screen.getByText('Write what was done.')).toBeInTheDocument();
+  expect(posted()).toEqual([]);
+  await userEvent.type(screen.getByLabelText(/In a few words/), 'Rail is back');
+  await userEvent.click(screen.getByRole('button', { name: 'Close the issue' }));
+  await waitFor(() => expect(done).toHaveBeenCalled());
+  expect(posted()[0]).toEqual(['/v1/issues/i1/close', { method: 'POST', body: { outcome: 'fixed', doneNote: 'Rail is back' } }]);
+});
+
+describe('sending news', () => {
+  it('sends the time as a moment in the time zone of the site', async () => {
+    show(<Compose onClose={() => undefined} />);
+    await userEvent.type(screen.getByLabelText(/Headline/), 'Lift');
+    await userEvent.type(screen.getByLabelText(/What do people need/), 'Keep clear');
+    await userEvent.type(screen.getByLabelText(/^Time/), '10:30');
+    await userEvent.click(screen.getByRole('button', { name: 'Send news' }));
+    await waitFor(() => expect(posted()).toHaveLength(1));
+    expect(posted()[0]![1].body).toMatchObject({ siteId: 's1', title: 'Lift', urgent: false, happensAt: '2026-03-13T21:30:00.000Z', includeSubcontractors: true });
+  });
+  it('says so on the button when a manager must check it first', async () => {
+    approval = 'requires_approval';
+    show(<Compose onClose={() => undefined} />);
+    expect(await screen.findByRole('button', { name: 'Send for approval' })).toBeInTheDocument();
+  });
+  it('names who has not read it', async () => {
+    show(<ReadersDialog news={{ id: 'x', title: 'Lift' } as never} onClose={() => undefined} />);
+    expect(await screen.findByText('Not yet (1)')).toBeInTheDocument();
+    expect(screen.getByText('Joe')).toBeInTheDocument();
+    expect(screen.getByText('Read (1)')).toBeInTheDocument();
+  });
+});

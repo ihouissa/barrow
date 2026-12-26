@@ -1,0 +1,11 @@
+@import "@barrow/ui/styles.css";
+@source "./";
+
+/* Phone-width column on large screens: the page keeps the token surface, the app column is centred. */
+html, body, #root { min-height: 100dvh; }
+/* Fields that get focus stay clear of the bars at the top and bottom. */
+html { scroll-padding-block: calc(var(--barrow-topbar-height) + 1rem) calc(var(--barrow-tabbar-height) + 6rem); }
+
+@media (min-width: 48rem) {
+  body { background-color: var(--barrow-color-surface-page); }
+}

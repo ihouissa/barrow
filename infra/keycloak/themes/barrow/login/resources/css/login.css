@@ -1,0 +1,75 @@
+/* The Keycloak v2 login page in Barrow's look. All values come from tokens.css, which `pnpm tokens` writes. */
+@font-face { font-family: "Inter Variable"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(../fonts/inter-latin.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Inter Variable"; font-style: normal; font-display: swap; font-weight: 100 900; src: url(../fonts/inter-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-display: swap; font-weight: 400; src: url(../fonts/ibm-plex-sans-arabic-400.woff2) format("woff2"); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-display: swap; font-weight: 500; src: url(../fonts/ibm-plex-sans-arabic-500.woff2) format("woff2"); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-display: swap; font-weight: 600; src: url(../fonts/ibm-plex-sans-arabic-600.woff2) format("woff2"); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1; }
+:root {
+  --pf-v5-global--FontFamily--text: var(--barrow-font-family-sans);
+  --pf-v5-global--FontFamily--heading: var(--barrow-font-family-sans);
+  --pf-v5-global--primary-color--100: var(--barrow-color-brand);
+  --pf-v5-global--link--Color: var(--barrow-color-link);
+  --pf-v5-global--link--Color--hover: var(--barrow-color-link);
+  --keycloak-card-top-color: transparent;
+}
+body, .pf-v5-c-login { font-family: var(--barrow-font-family-sans); font-size: var(--barrow-font-size-md); }
+.pf-v5-c-login { background: var(--barrow-color-surface-page); color: var(--barrow-color-text); }
+#kc-header-wrapper { font-size: 0; line-height: 0; padding: 0; display: flex; justify-content: center; }
+#kc-header-wrapper::before { content: ""; width: 7.52rem; height: 1.875rem; background: url("../img/wordmark.svg") center / contain no-repeat; }
+:root[data-theme="dark"] #kc-header-wrapper::before { background-image: url("../img/wordmark-dark.svg"); }
+@media (prefers-color-scheme: dark) { :root[data-theme="system"] #kc-header-wrapper::before { background-image: url("../img/wordmark-dark.svg"); } }
+#kc-page-title { font: 600 var(--barrow-font-size-xl)/1.2 var(--barrow-font-family-sans); letter-spacing: var(--barrow-font-tracking-display); color: var(--barrow-color-text); }
+
+/* One column. On a phone the page is one calm surface; from a tablet up it is a card. */
+.pf-v5-c-login__container { grid-template-columns: minmax(0, 23rem); grid-template-areas: "header" "main"; justify-content: center; row-gap: 1rem; }
+.pf-v5-c-login__main, .pf-v5-c-login__main-header, .pf-v5-c-login__main-body, .pf-v5-c-login__main-footer { background: var(--barrow-color-surface-card); color: var(--barrow-color-text); }
+.pf-v5-c-login__main { border: 1px solid var(--barrow-color-border); border-radius: var(--barrow-radius-xl); box-shadow: var(--barrow-shadow-md); overflow: hidden; }
+@media (max-width: 36rem) {
+  .pf-v5-c-login__main, .pf-v5-c-login__main-header, .pf-v5-c-login__main-body, .pf-v5-c-login__main-footer { background: transparent; }
+  .pf-v5-c-login__main { border: 0; border-radius: 0; box-shadow: none; }
+}
+.pf-v5-c-login__main label, .pf-v5-c-login__main span, .pf-v5-c-login__main .pf-v5-c-form__label-text, .pf-v5-c-login__main .pf-v5-c-form__helper-text { color: var(--barrow-color-text); }
+.pf-v5-c-form__label-text { font-size: var(--barrow-font-size-sm); font-weight: 500; }
+.pf-v5-c-login__main a { color: var(--barrow-color-link); font-weight: 500; text-decoration: underline; text-underline-offset: 0.2em; }
+.pf-v5-c-login__main-footer-band { background: transparent; border-top: 1px solid var(--barrow-color-border); }
+
+.pf-v5-c-form-control { min-height: var(--barrow-control-height-lg); border: 1px solid var(--barrow-color-border-strong); border-radius: var(--barrow-radius-md); background: var(--barrow-color-surface-card); font-size: var(--barrow-font-size-md); --pf-v5-c-form-control--before--BorderWidth: 0; --pf-v5-c-form-control--after--BorderWidth: 0; }
+.pf-v5-c-form-control::before, .pf-v5-c-form-control::after { border: 0; }
+.pf-v5-c-form-control > input { min-height: calc(var(--barrow-control-height-lg) - 2px); padding-inline: 0.75rem; border-radius: var(--barrow-radius-md); background: transparent; color: var(--barrow-color-text); outline-offset: 0; }
+.pf-v5-c-form-control > input:-webkit-autofill { -webkit-text-fill-color: var(--barrow-color-text); box-shadow: inset 0 0 0 4rem var(--barrow-color-surface-card); }
+.pf-v5-c-input-group { gap: 0.5rem; }
+.pf-v5-c-input-group .pf-v5-c-button { min-height: var(--barrow-control-height-lg); min-width: var(--barrow-control-height-lg); border: 1px solid var(--barrow-color-border-control); border-radius: var(--barrow-radius-md); background: var(--barrow-color-surface-card); color: var(--barrow-color-text); --pf-v5-c-button--after--BorderWidth: 0; }
+.pf-v5-c-input-group .pf-v5-c-button::before, .pf-v5-c-input-group .pf-v5-c-button::after { border: 0; }
+.pf-v5-c-input-group > * { border-inline-start: 0; }
+.pf-v5-c-login__main .pf-m-primary { min-height: var(--barrow-control-height-lg); border-radius: var(--barrow-radius-md); background: var(--barrow-color-brand); color: var(--barrow-color-brand-foreground); font-weight: 500; font-size: var(--barrow-font-size-md); }
+.pf-v5-c-login__main .pf-m-primary:hover { background: var(--barrow-color-brand-hover); }
+.pf-v5-c-login__main .pf-m-primary span { color: inherit; }
+.pf-v5-c-login :is(a, button, input, summary):focus-visible { outline: 2px solid var(--barrow-color-focus-ring); outline-offset: 2px; }
+
+.pf-v5-c-alert { border: 0; border-radius: var(--barrow-radius-md); background: var(--barrow-color-danger-tint); --pf-v5-c-alert--BorderTopWidth: 0; }
+.pf-v5-c-alert.pf-m-success { background: var(--barrow-color-success-tint); }
+.pf-v5-c-alert.pf-m-info { background: var(--barrow-color-info-tint); }
+.pf-v5-c-alert.pf-m-warning { background: var(--barrow-color-warning-tint); }
+.pf-v5-c-alert span { color: var(--barrow-color-text); }
+
+/* One-tap sample people, only with SAMPLE_SIGN_IN (js/sample-people.js). */
+.sample-people { margin-bottom: 1.5rem; }
+.sample-people h2 { font-size: var(--barrow-font-size-sm); font-weight: 500; margin-bottom: 0.75rem; }
+.sample-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.375rem; }
+.sample-person { width: 100%; min-height: var(--barrow-control-height-lg); padding: 0.375rem 0.75rem; text-align: start; border: 1px solid var(--barrow-color-border-control); border-radius: var(--barrow-radius-md); background: var(--barrow-color-surface-card); cursor: pointer; }
+.sample-person:hover { background: var(--barrow-color-surface-inset); }
+.sample-person:disabled { opacity: 0.6; cursor: default; }
+.sample-people .sample-person strong, .sample-people .sample-person span { display: block; line-height: 1.4; color: var(--barrow-color-text); font-weight: 500; }
+.sample-people .sample-person span { font-size: var(--barrow-font-size-sm); font-weight: 400; color: var(--barrow-color-text-secondary); }
+.sample-people summary { min-height: var(--barrow-control-height-lg); display: flex; align-items: center; color: var(--barrow-color-link); font-weight: 500; cursor: pointer; }
+.sample-or { margin-top: 0.75rem; padding-top: 1.25rem; border-top: 1px solid var(--barrow-color-border); font-weight: 500; }
+
+/* The Keycloak page is made for larger letters: these parts are smaller here. */
+.pf-v5-c-login__main-header { padding-block: 1.25rem 0.5rem; padding-inline: 1.25rem; }
+.pf-v5-c-login__main-body { padding-block: 0.5rem 1.25rem; padding-inline: 1.25rem; }
+.pf-v5-c-login__main-footer { padding-inline: 1.25rem; }
+.pf-v5-c-login__main .pf-v5-c-form { --pf-v5-c-form--GridGap: 0.875rem; font-size: var(--barrow-font-size-md); }
+.sample-people summary, .sample-or, .pf-v5-c-login__main a { font-size: var(--barrow-font-size-md); }
+.sample-people .sample-person strong { font-size: var(--barrow-font-size-md); }
+/* 16px, or an iPhone zooms in when somebody taps the field. */
+@media (max-width: 1023px) { .pf-v5-c-form-control > input { font-size: max(16px, 1em); } }

@@ -1,0 +1,44 @@
+{
+  "name": "barrow",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@11.8.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "infra": "pnpm realm && docker compose -p barrow -f infra/docker-compose.yml up -d --wait",
+    "infra:test": "pnpm realm && docker compose -p barrow -f infra/docker-compose.yml up -d --wait postgres keycloak minio clamav mailpit",
+    "infra:down": "docker compose -p barrow -f infra/docker-compose.yml down",
+    "app": "pnpm realm && docker compose -p barrow -f infra/docker-compose.yml --profile app up -d --build --wait",
+    "realm": "node --env-file-if-exists=infra/.env infra/keycloak/generate-realm.mjs",
+    "db:migrate": "pnpm --filter @barrow/api db:migrate",
+    "db:seed": "pnpm --filter @barrow/api db:seed",
+    "dev": "pnpm --filter @barrow/api dev",
+    "dev:console": "pnpm --filter @barrow/console dev",
+    "dev:phone": "pnpm --filter @barrow/phone dev",
+    "test": "pnpm test:api && pnpm test:ui && pnpm test:phone && pnpm test:console",
+    "test:api": "pnpm --filter @barrow/api test",
+    "test:ui": "pnpm --filter @barrow/ui test",
+    "test:phone": "pnpm --filter @barrow/phone test",
+    "test:console": "pnpm --filter @barrow/console test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "tokens": "pnpm --filter @barrow/ui tokens",
+    "tokens:check": "pnpm --filter @barrow/ui tokens:check",
+    "contrast": "pnpm --filter @barrow/ui contrast",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm tokens:check && pnpm contrast",
+    "photos:gc": "pnpm --filter @barrow/api photos:gc",
+    "openapi": "pnpm --filter @barrow/api openapi"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.46.0"
+  },
+  "type": "module",
+  "description": "Notes, issues, news and chat for construction sites",
+  "license": "MIT",
+  "author": "Ibrahim Houissa"
+}

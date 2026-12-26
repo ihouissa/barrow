@@ -1,0 +1,40 @@
+name: Tests
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "tests-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  apps:
+    name: Types, lint, design and apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm tokens:check && pnpm contrast
+      - run: pnpm test:ui && pnpm test:phone && pnpm test:console
+      - run: pnpm --filter @barrow/phone --filter @barrow/console build
+      - run: pnpm audit --prod --audit-level high
+
+  api:
+    name: API with real services
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm infra:test
+      - run: pnpm test:api
+      - if: failure()
+        run: docker compose -p barrow -f infra/docker-compose.yml logs --tail 100

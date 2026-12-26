@@ -1,0 +1,269 @@
+{
+ "password": "Barrow-Site-1!",
+ "companies": [
+  {
+   "id": "c1000000-0000-4000-8000-000000000001",
+   "slug": "brackenhope",
+   "name": "Brackenhope Construction",
+   "type": "main_contractor"
+  },
+  {
+   "id": "c2000000-0000-4000-8000-000000000002",
+   "slug": "ohmfield",
+   "name": "Ohmfield Electrical",
+   "type": "subcontractor"
+  },
+  {
+   "id": "c3000000-0000-4000-8000-000000000003",
+   "slug": "tallgate",
+   "name": "Tallgate Scaffolding",
+   "type": "subcontractor"
+  }
+ ],
+ "users": [
+  {
+   "id": "a0000000-0000-4000-8000-000000000001",
+   "email": "platform@barrow.test",
+   "name": "Pat Admin",
+   "platformAdmin": true,
+   "memberships": []
+  },
+  {
+   "id": "a0000000-0000-4000-8000-000000000002",
+   "email": "manager@barrow.test",
+   "signInHint": "Site manager. Sees everything",
+   "name": "Ruth Calloway",
+   "employer": "Brackenhope Construction",
+   "trade": "Site manager",
+   "phone": "020 5550 101",
+   "memberships": [
+    {
+     "company": "brackenhope",
+     "role": "manager",
+     "sites": [
+      "harbour",
+      "millbrook",
+      "depot"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a0000000-0000-4000-8000-000000000003",
+   "email": "supervisor@barrow.test",
+   "signInHint": "Supervisor. Sends news, closes issues",
+   "name": "Dev Parmar",
+   "employer": "Brackenhope Construction",
+   "trade": "Site supervisor",
+   "phone": "020 5550 102",
+   "memberships": [
+    {
+     "company": "brackenhope",
+     "role": "supervisor",
+     "sites": [
+      "harbour",
+      "depot"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a0000000-0000-4000-8000-000000000004",
+   "email": "worker@barrow.test",
+   "signInHint": "Carpenter. Adds notes",
+   "name": "Joe Fenwick",
+   "employer": "Brackenhope Construction",
+   "trade": "Carpenter",
+   "phone": "020 5550 103",
+   "memberships": [
+    {
+     "company": "brackenhope",
+     "role": "worker",
+     "sites": [
+      "harbour"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a0000000-0000-4000-8000-000000000005",
+   "email": "omar@barrow.test",
+   "name": "Omar Haddad",
+   "employer": "Brackenhope Construction",
+   "trade": "Leading hand, concrete",
+   "phone": "020 5550 104",
+   "memberships": [
+    {
+     "company": "brackenhope",
+     "role": "worker",
+     "sites": [
+      "harbour",
+      "depot"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a0000000-0000-4000-8000-000000000006",
+   "email": "grace@barrow.test",
+   "name": "Grace Lindqvist",
+   "employer": "Brackenhope Construction",
+   "trade": "Site engineer",
+   "phone": "020 5550 105",
+   "memberships": [
+    {
+     "company": "brackenhope",
+     "role": "supervisor",
+     "sites": [
+      "millbrook"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a0000000-0000-4000-8000-000000000007",
+   "email": "sione@barrow.test",
+   "name": "Sione Vake",
+   "employer": "Brackenhope Construction",
+   "trade": "Crane operator",
+   "phone": "020 5550 106",
+   "memberships": [
+    {
+     "company": "brackenhope",
+     "role": "worker",
+     "sites": [
+      "harbour"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a0000000-0000-4000-8000-000000000008",
+   "email": "mei@barrow.test",
+   "name": "Mei Tran",
+   "employer": "Brackenhope Construction",
+   "trade": "Labourer",
+   "phone": "020 5550 107",
+   "memberships": [
+    {
+     "company": "brackenhope",
+     "role": "worker",
+     "sites": [
+      "harbour",
+      "millbrook"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a0000000-0000-4000-8000-000000000009",
+   "email": "electrician@barrow.test",
+   "signInHint": "Electrician. Works in two companies",
+   "name": "Priya Nair",
+   "employer": "Ohmfield Electrical",
+   "trade": "Electrician",
+   "phone": "020 5550 201",
+   "memberships": [
+    {
+     "company": "ohmfield",
+     "role": "manager",
+     "sites": [
+      "ohm-harbour"
+     ]
+    },
+    {
+     "company": "brackenhope",
+     "role": "subcontractor",
+     "sites": [
+      "harbour"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a0000000-0000-4000-8000-000000000010",
+   "email": "leo@barrow.test",
+   "name": "Leo Marsh",
+   "employer": "Ohmfield Electrical",
+   "trade": "Apprentice electrician",
+   "phone": "020 5550 202",
+   "memberships": [
+    {
+     "company": "ohmfield",
+     "role": "worker",
+     "sites": [
+      "ohm-harbour"
+     ]
+    },
+    {
+     "company": "brackenhope",
+     "role": "subcontractor",
+     "sites": [
+      "harbour"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a0000000-0000-4000-8000-000000000011",
+   "email": "scaffolder@barrow.test",
+   "signInHint": "Scaffolder. Chats across companies",
+   "name": "Callum Reid",
+   "employer": "Tallgate Scaffolding",
+   "trade": "Scaffolder",
+   "phone": "020 5550 301",
+   "memberships": [
+    {
+     "company": "tallgate",
+     "role": "manager",
+     "sites": [
+      "tall-harbour"
+     ]
+    },
+    {
+     "company": "brackenhope",
+     "role": "subcontractor",
+     "sites": [
+      "harbour",
+      "millbrook"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a0000000-0000-4000-8000-000000000012",
+   "email": "ana@barrow.test",
+   "name": "Ana Petrov",
+   "employer": "Tallgate Scaffolding",
+   "trade": "Scaffolder",
+   "phone": "020 5550 302",
+   "memberships": [
+    {
+     "company": "tallgate",
+     "role": "worker",
+     "sites": [
+      "tall-harbour"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a0000000-0000-4000-8000-000000000013",
+   "email": "pending@barrow.test",
+   "signInHint": "Plumber. Waiting to be let in",
+   "name": "Nadia Osman",
+   "employer": "Wendlebeck Plumbing",
+   "trade": "Plumber",
+   "phone": "020 5550 401",
+   "memberships": [
+    {
+     "company": "brackenhope",
+     "role": "pending",
+     "sites": [
+      "harbour"
+     ]
+    }
+   ]
+  }
+ ]
+}

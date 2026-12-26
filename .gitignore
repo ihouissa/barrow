@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+*.log
+.DS_Store
+.data/
+# Made by `pnpm realm`. It holds your own host name.
+infra/keycloak/barrow-realm.json
+infra/keycloak/themes/barrow/login/resources/js/sample-people-data.js

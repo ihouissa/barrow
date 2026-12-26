@@ -1,0 +1,108 @@
+/* Hand-written base rules. Values come from tokens; nothing here is a raw design value. */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@utility duration-fast { transition-duration: var(--barrow-motion-duration-fast); }
+@utility duration-normal { transition-duration: var(--barrow-motion-duration-normal); }
+@utility duration-slow { transition-duration: var(--barrow-motion-duration-slow); }
+@utility bottom-above-tabbar { bottom: calc(var(--barrow-tabbar-height) + env(safe-area-inset-bottom)); }
+@utility z-sticky { z-index: var(--barrow-z-sticky); }
+@utility z-dropdown { z-index: var(--barrow-z-dropdown); }
+@utility z-overlay { z-index: var(--barrow-z-overlay); }
+@utility z-modal { z-index: var(--barrow-z-modal); }
+@utility z-toast { z-index: var(--barrow-z-toast); }
+@utility z-tooltip { z-index: var(--barrow-z-tooltip); }
+
+@layer base {
+  html {
+    font-family: var(--barrow-font-family-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+  h1, h2, h3 {
+    font-weight: var(--barrow-font-weight-semibold);
+    letter-spacing: var(--barrow-font-tracking-display);
+    text-wrap: balance;
+  }
+  :lang(ar), [dir="rtl"] { letter-spacing: 0; }
+  body {
+    background-color: var(--barrow-color-surface-page);
+    color: var(--barrow-color-text);
+    font-size: var(--barrow-font-size-md);
+    line-height: var(--barrow-font-leading-normal);
+    -webkit-font-smoothing: antialiased;
+  }
+  :where(a, button, input, textarea, select, [role="button"], [role="tab"], [role="menuitem"], [tabindex]):focus-visible {
+    outline: 2px solid var(--barrow-color-focus-ring);
+    outline-offset: 2px;
+  }
+  /* A link in text has a line under it, because it has the colour of the text. With an icon it does not need one. */
+  a.text-link:not(:has(svg)) { text-decoration: underline; text-decoration-color: var(--barrow-color-border-strong); text-underline-offset: 0.2em; }
+  .lucide[stroke-width="2"] { stroke-width: 1.6; }
+  input[type="search"]::-webkit-search-cancel-button { filter: grayscale(1); }
+  strong { font-weight: var(--barrow-font-weight-medium); }
+  /* Times and dates line up. */
+  time, table {
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background-color: var(--barrow-color-brand-tint);
+    color: var(--barrow-color-brand-tint-fg);
+  }
+}
+
+/*
+ * Overlay animation for popper-based Radix parts (Popover, Tooltip, DropdownMenu, Select).
+ * Dialog, AlertDialog, Sheet and Toast are animated with Motion in their components.
+ */
+@keyframes barrow-pop-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes barrow-pop-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.96); }
+}
+@keyframes barrow-skeleton {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+@keyframes barrow-enter {
+  from { opacity: 0; transform: translateY(0.375rem); }
+}
+@keyframes barrow-spin {
+  to { transform: rotate(360deg); }
+}
+
+.barrow-pop[data-state="open"], .barrow-pop[data-state="delayed-open"], .barrow-pop[data-state="instant-open"] {
+  animation: barrow-pop-in var(--barrow-motion-duration-fast) var(--barrow-motion-ease-standard);
+}
+.barrow-pop[data-state="closed"] {
+  animation: barrow-pop-out var(--barrow-motion-duration-fast) var(--barrow-motion-ease-standard);
+}
+/* A new page rises a little. The bars stay still. */
+.barrow-enter > * { animation: barrow-enter var(--barrow-motion-duration-normal) var(--barrow-motion-ease-standard); }
+.barrow-skeleton { animation: barrow-skeleton calc(var(--barrow-motion-duration-slow) * 4) var(--barrow-motion-ease-standard) infinite; }
+.barrow-spin { animation: barrow-spin calc(var(--barrow-motion-duration-slow) * 2) linear infinite; }
+
+/* The large buttons at the bottom of a phone screen, and the answers to one question.
+   Not in a layer, so they win over the size and corner classes of the buttons inside. */
+.fam-actions, .fam-ask-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.fam-actions > *, .fam-ask-answers > * { min-height: var(--barrow-size-site); border-radius: var(--barrow-radius-lg); }
+.fam-actions > :first-child { grid-column: 1 / -1; min-height: var(--barrow-size-main); }
+.fam-ask-answers > * { min-height: var(--barrow-size-answer); white-space: normal; }
+/* A chosen row in a list: grey, with a dark edge. */
+.fam-chosen { background-color: var(--barrow-color-brand-tint); box-shadow: inset 2px 0 0 var(--barrow-color-text); }
+[dir="rtl"] .fam-chosen { box-shadow: inset -2px 0 0 var(--barrow-color-text); }
+
+/* The bar of a recording. `--at` is how far it has played. */
+.barrow-range { appearance: none; background: transparent; cursor: pointer; }
+.barrow-range::-webkit-slider-runnable-track { height: 0.25rem; border-radius: var(--barrow-radius-pill); background: linear-gradient(to right, var(--barrow-color-brand) var(--at), var(--barrow-color-surface-inset-hover) var(--at)); }
+.barrow-range::-moz-range-track { height: 0.25rem; border-radius: var(--barrow-radius-pill); background: linear-gradient(to right, var(--barrow-color-brand) var(--at), var(--barrow-color-surface-inset-hover) var(--at)); }
+.barrow-range::-webkit-slider-thumb { appearance: none; width: 0.875rem; height: 0.875rem; margin-top: -0.3125rem; border-radius: var(--barrow-radius-pill); background: var(--barrow-color-brand); }
+.barrow-range::-moz-range-thumb { width: 0.875rem; height: 0.875rem; border: 0; border-radius: var(--barrow-radius-pill); background: var(--barrow-color-brand); }
+
+@media (prefers-reduced-motion: reduce) {
+  .barrow-pop, .barrow-skeleton, .barrow-enter > * { animation: none !important; }
+  .barrow-spin { animation-duration: calc(var(--barrow-motion-duration-slow) * 6); }
+  *, ::before, ::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

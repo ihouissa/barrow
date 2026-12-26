@@ -1,0 +1,178 @@
+name: barrow
+
+# Everything Barrow needs, on this computer. Host ports are 6700-6799 and bound to 127.0.0.1.
+# The passwords after `:-` are public examples. Put your own in infra/.env before other people use Barrow (docs/settings.md).
+# `pnpm infra` starts the services; `pnpm app` also builds and starts the API and both web apps.
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: barrow_owner
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:-barrow_owner_dev}
+      POSTGRES_DB: barrow
+      BARROW_APP_PASSWORD: ${DB_APP_PASSWORD:-barrow_app_dev}
+    ports: ["127.0.0.1:6732:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/01-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barrow_owner -d barrow"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  keycloak-db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak_dev}
+      POSTGRES_DB: keycloak
+    volumes: [kcdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm", "--http-port=8080", "--health-enabled=true"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak_dev}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_HOSTNAME_STRICT: "false"
+      # Behind an https proxy Keycloak builds its links from X-Forwarded-*. Plain http://localhost:6780 keeps working.
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      # Read by the theme. Empty unless SAMPLE_SIGN_IN is set in .env, so the sample people are never offered by accident.
+      BARROW_LOGIN_SCRIPTS: "${SAMPLE_SIGN_IN:+ js/sample-people-data.js js/sample-people.js}"
+    depends_on:
+      keycloak-db: { condition: service_healthy }
+    ports: ["127.0.0.1:6780:8080"]
+    volumes:
+      - ./keycloak/barrow-realm.json:/opt/keycloak/data/import/barrow-realm.json:ro
+      - ./keycloak/themes/barrow:/opt/keycloak/themes/barrow:ro
+    healthcheck:
+      # The Keycloak image has no curl; use bash /dev/tcp against the realm endpoint.
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /realms/barrow/.well-known/openid-configuration HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q '200'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  minio:
+    image: pgsty/minio:latest
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: barrow_minio
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-barrow_minio_dev}
+    ports:
+      - "127.0.0.1:6790:9000"
+      - "127.0.0.1:6791:9001"
+    volumes: [miniodata:/data]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  clamav:
+    image: clamav/clamav:1.4
+    restart: unless-stopped
+    environment:
+      CLAMAV_NO_FRESHCLAMD: "false"
+    ports: ["127.0.0.1:6733:3310"]
+    volumes: [clamdata:/var/lib/clamav]
+    healthcheck:
+      test: ["CMD-SHELL", "echo PING | nc -w 3 127.0.0.1 3310 | grep -q PONG"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6725:1025"
+      - "127.0.0.1:6726:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  # Turns speech into words, here on this computer. The first start gets the models (about 1 GB). Without it the app works, but recordings wait for their words.
+  voice:
+    build: { context: .., dockerfile: infra/voice/Dockerfile }
+    restart: unless-stopped
+    environment:
+      VOICE_MODEL: ${VOICE_MODEL:-accurate}
+      VOICE_THREADS: ${VOICE_CPUS:-4}
+    cpus: ${VOICE_CPUS:-4}
+    mem_limit: 2500m
+    memswap_limit: 2500m
+    pids_limit: 200
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:6735:8080", "127.0.0.1:6736:8081"]
+    volumes: [voicemodels:/models]
+
+  api:
+    profiles: [app]
+    build: { context: .., dockerfile: infra/Dockerfile, target: api }
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_HOST: 0.0.0.0
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:-barrow_app_dev}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:-barrow_owner_dev}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-barrow_minio_dev}
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:-barrow-api-dev-secret}
+      DATABASE_URL: postgres://barrow_app:${DB_APP_PASSWORD:-barrow_app_dev}@postgres:5432/barrow
+      DATABASE_OWNER_URL: postgres://barrow_owner:${DB_OWNER_PASSWORD:-barrow_owner_dev}@postgres:5432/barrow
+      KEYCLOAK_URL: http://keycloak:8080
+      S3_ENDPOINT: http://minio:9000
+      CLAMAV_HOST: clamav
+      VOICE_URL: http://voice:8080
+      VOICE_LANGUAGE_URL: http://voice:8081
+      CLAMAV_PORT: "3310"
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:6710,http://localhost:6720}
+      SIGNING_SECRET: ${SIGNING_SECRET:-dev-only-signing-secret-change-me}
+    ports: ["127.0.0.1:6700:6700"]
+    volumes: ["apidata:/app/apps/api/.data"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+      minio: { condition: service_healthy }
+      clamav: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:6700/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web:
+    profiles: [app]
+    build: { context: .., dockerfile: infra/Dockerfile, target: web }
+    restart: unless-stopped
+    ports: ["127.0.0.1:6710:6710", "127.0.0.1:6720:6720"]
+
+volumes:
+  voicemodels:
+  apidata:
+  pgdata:
+  kcdata:
+  miniodata:
+  clamdata:

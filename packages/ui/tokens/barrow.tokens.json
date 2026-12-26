@@ -1,0 +1,924 @@
+{
+  "$description": "Barrow design tokens (W3C format). The colours, corners, shadows and typeface are the same in all apps with this look; only `accent` is Barrow's own. semantic = meaning, component = one control. `color.dark` and `shadow.dark` override in the dark theme. `density` = other sizes for small screens and for the site. Edit this file, then run `pnpm tokens`.",
+  "color": {
+    "semantic": {
+      "accent": {
+        "$type": "color",
+        "$value": "#118054",
+        "$description": "Says \"this is Barrow\". The logo and the open menu item. Never a button, a chosen row, a chart or a status."
+      },
+      "brand": {
+        "$type": "color",
+        "$value": "#18181b",
+        "$description": "The main button and what is on. Dark, one main button on each screen."
+      },
+      "brand-hover": {
+        "$type": "color",
+        "$value": "#36363c"
+      },
+      "brand-active": {
+        "$type": "color",
+        "$value": "#36363c"
+      },
+      "brand-foreground": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "brand-tint": {
+        "$type": "color",
+        "$value": "#f4f4f5",
+        "$description": "Behind a chosen or quiet item"
+      },
+      "brand-tint-fg": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "marker": {
+        "$type": "color",
+        "$value": "#18181b",
+        "$description": "New: the count on a tab and the word \"New\". A dark badge."
+      },
+      "marker-foreground": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "surface-page": {
+        "$type": "color",
+        "$value": "#ffffff",
+        "$description": "The page"
+      },
+      "surface-card": {
+        "$type": "color",
+        "$value": "#ffffff",
+        "$description": "Groups, fields, the tab bar"
+      },
+      "surface-inset": {
+        "$type": "color",
+        "$value": "#f4f4f5",
+        "$description": "Quiet buttons, tracks, tags"
+      },
+      "surface-inset-hover": {
+        "$type": "color",
+        "$value": "#e9e9ec"
+      },
+      "surface-overlay": {
+        "$type": "color",
+        "$value": "#ffffff",
+        "$description": "Things that float"
+      },
+      "surface-inverse": {
+        "$type": "color",
+        "$value": "#18181b",
+        "$description": "Tooltips"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#e4e4e8",
+        "$description": "Lines between things. Decoration only."
+      },
+      "border-strong": {
+        "$type": "color",
+        "$value": "#83838e",
+        "$description": "The edge of a field, 3:1"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "text-secondary": {
+        "$type": "color",
+        "$value": "#5d5d67"
+      },
+      "text-muted": {
+        "$type": "color",
+        "$value": "#5d5d67"
+      },
+      "text-inverse": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "link": {
+        "$type": "color",
+        "$value": "#18181b",
+        "$description": "Links in text also have a line under them"
+      },
+      "focus-ring": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "success-bg": {
+        "$type": "color",
+        "$value": "#18181b",
+        "$description": "Done is ink with a tick, not green"
+      },
+      "success-fg": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "success-tint": {
+        "$type": "color",
+        "$value": "#f4f4f5"
+      },
+      "success-tint-fg": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "warning-bg": {
+        "$type": "color",
+        "$value": "#7a4b00",
+        "$description": "Soon"
+      },
+      "warning-fg": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "warning-tint": {
+        "$type": "color",
+        "$value": "#fbe9c5"
+      },
+      "warning-tint-fg": {
+        "$type": "color",
+        "$value": "#7a4b00"
+      },
+      "danger-bg": {
+        "$type": "color",
+        "$value": "#b3261e",
+        "$description": "Late, stopped, delete"
+      },
+      "danger-hover": {
+        "$type": "color",
+        "$value": "#8f1d17"
+      },
+      "danger-fg": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "danger-tint": {
+        "$type": "color",
+        "$value": "#f8dbd6"
+      },
+      "danger-tint-fg": {
+        "$type": "color",
+        "$value": "#b3261e"
+      },
+      "info-bg": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "info-fg": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "info-tint": {
+        "$type": "color",
+        "$value": "#f4f4f5"
+      },
+      "info-tint-fg": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "#18181b80"
+      },
+      "on-scrim": {
+        "$type": "color",
+        "$value": "#ffffff"
+      },
+      "surface-side": {
+        "$type": "color",
+        "$description": "Behind the menu at the side",
+        "$value": "#fafafa"
+      },
+      "border-control": {
+        "$type": "color",
+        "$description": "The line of a plain button. The words in it carry the meaning, so it may be pale.",
+        "$value": "#d2d2d8"
+      }
+    },
+    "dark": {
+      "accent": {
+        "$type": "color",
+        "$value": "#4dc58d"
+      },
+      "brand": {
+        "$type": "color",
+        "$value": "#ededf0"
+      },
+      "brand-hover": {
+        "$type": "color",
+        "$value": "#cfcfd5"
+      },
+      "brand-active": {
+        "$type": "color",
+        "$value": "#cfcfd5"
+      },
+      "brand-foreground": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "brand-tint": {
+        "$type": "color",
+        "$value": "#202126"
+      },
+      "brand-tint-fg": {
+        "$type": "color",
+        "$value": "#ededf0"
+      },
+      "marker": {
+        "$type": "color",
+        "$value": "#ededf0"
+      },
+      "marker-foreground": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "surface-page": {
+        "$type": "color",
+        "$value": "#0e0f11"
+      },
+      "surface-card": {
+        "$type": "color",
+        "$value": "#141518"
+      },
+      "surface-inset": {
+        "$type": "color",
+        "$value": "#202126"
+      },
+      "surface-inset-hover": {
+        "$type": "color",
+        "$value": "#2c2d33"
+      },
+      "surface-overlay": {
+        "$type": "color",
+        "$value": "#191a1e"
+      },
+      "surface-inverse": {
+        "$type": "color",
+        "$value": "#ededf0"
+      },
+      "border": {
+        "$type": "color",
+        "$value": "#26272c"
+      },
+      "border-strong": {
+        "$type": "color",
+        "$value": "#80818c"
+      },
+      "text": {
+        "$type": "color",
+        "$value": "#ededf0"
+      },
+      "text-secondary": {
+        "$type": "color",
+        "$value": "#a2a3ad"
+      },
+      "text-muted": {
+        "$type": "color",
+        "$value": "#a2a3ad"
+      },
+      "text-inverse": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "link": {
+        "$type": "color",
+        "$value": "#ededf0"
+      },
+      "focus-ring": {
+        "$type": "color",
+        "$value": "#ededf0"
+      },
+      "success-bg": {
+        "$type": "color",
+        "$value": "#ededf0"
+      },
+      "success-fg": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "success-tint": {
+        "$type": "color",
+        "$value": "#202126"
+      },
+      "success-tint-fg": {
+        "$type": "color",
+        "$value": "#ededf0"
+      },
+      "warning-bg": {
+        "$type": "color",
+        "$value": "#ffd184"
+      },
+      "warning-fg": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "warning-tint": {
+        "$type": "color",
+        "$value": "#3a2d12"
+      },
+      "warning-tint-fg": {
+        "$type": "color",
+        "$value": "#ffd184"
+      },
+      "danger-bg": {
+        "$type": "color",
+        "$value": "#ff9d94"
+      },
+      "danger-hover": {
+        "$type": "color",
+        "$value": "#ffb8b1"
+      },
+      "danger-fg": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "danger-tint": {
+        "$type": "color",
+        "$value": "#55211b"
+      },
+      "danger-tint-fg": {
+        "$type": "color",
+        "$value": "#ff9d94"
+      },
+      "info-bg": {
+        "$type": "color",
+        "$value": "#ededf0"
+      },
+      "info-fg": {
+        "$type": "color",
+        "$value": "#18181b"
+      },
+      "info-tint": {
+        "$type": "color",
+        "$value": "#202126"
+      },
+      "info-tint-fg": {
+        "$type": "color",
+        "$value": "#ededf0"
+      },
+      "scrim": {
+        "$type": "color",
+        "$value": "#00000080"
+      },
+      "surface-side": {
+        "$type": "color",
+        "$value": "#121316"
+      },
+      "border-control": {
+        "$type": "color",
+        "$value": "#3a3b43"
+      }
+    }
+  },
+  "space": {
+    "unit": {
+      "$type": "dimension",
+      "$value": "0.25rem",
+      "$description": "Tailwind --spacing base: p-4 = 1rem"
+    }
+  },
+  "size": {
+    "tap-target": {
+      "$type": "dimension",
+      "$value": "2.25rem",
+      "$description": "The main target. 52px on the phone app, for gloves (density.site)"
+    },
+    "icon-sm": {
+      "$type": "dimension",
+      "$value": "1rem"
+    },
+    "icon-md": {
+      "$type": "dimension",
+      "$value": "1rem"
+    },
+    "icon-lg": {
+      "$type": "dimension",
+      "$value": "1.25rem"
+    },
+    "check": {
+      "$type": "dimension",
+      "$value": "1.125rem",
+      "$description": "Tick box and one-of-many"
+    },
+    "site": {
+      "$type": "dimension",
+      "$value": "3.25rem",
+      "$description": "The large buttons under the main action: 52px"
+    },
+    "main": {
+      "$type": "dimension",
+      "$value": "3.75rem",
+      "$description": "The one main action of a phone screen: 60px"
+    },
+    "answer": {
+      "$type": "dimension",
+      "$value": "4rem",
+      "$description": "The two answers to one question: 64px"
+    }
+  },
+  "radius": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "0.25rem",
+      "$description": "Tags, menu items: 4"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "0.375rem",
+      "$description": "Buttons and fields: 6"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "0.5rem",
+      "$description": "Groups, large buttons: 8"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "0.625rem",
+      "$description": "Sheets and dialogs: 10"
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": "100vw",
+      "$description": "Faces, switches, bars"
+    }
+  },
+  "shadow": {
+    "sm": {
+      "$type": "shadow",
+      "$value": {
+        "color": "#18181b0f",
+        "offsetX": "0px",
+        "offsetY": "1px",
+        "blur": "2px",
+        "spread": "0px"
+      }
+    },
+    "md": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "#18181b17",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "blur": "0px",
+          "spread": "1px"
+        },
+        {
+          "color": "#18181b0f",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#18181b24",
+          "offsetX": "0px",
+          "offsetY": "6px",
+          "blur": "16px",
+          "spread": "-6px"
+        }
+      ]
+    },
+    "lg": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "#18181b17",
+          "offsetX": "0px",
+          "offsetY": "0px",
+          "blur": "0px",
+          "spread": "1px"
+        },
+        {
+          "color": "#18181b0f",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        },
+        {
+          "color": "#18181b24",
+          "offsetX": "0px",
+          "offsetY": "6px",
+          "blur": "16px",
+          "spread": "-6px"
+        }
+      ]
+    },
+    "dark": {
+      "sm": {
+        "$type": "shadow",
+        "$value": {
+          "color": "#00000066",
+          "offsetX": "0px",
+          "offsetY": "1px",
+          "blur": "2px",
+          "spread": "0px"
+        }
+      },
+      "md": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "#2f3037",
+            "offsetX": "0px",
+            "offsetY": "0px",
+            "blur": "0px",
+            "spread": "1px"
+          },
+          {
+            "color": "#000000aa",
+            "offsetX": "0px",
+            "offsetY": "8px",
+            "blur": "20px",
+            "spread": "-8px"
+          }
+        ]
+      },
+      "lg": {
+        "$type": "shadow",
+        "$value": [
+          {
+            "color": "#2f3037",
+            "offsetX": "0px",
+            "offsetY": "0px",
+            "blur": "0px",
+            "spread": "1px"
+          },
+          {
+            "color": "#000000aa",
+            "offsetX": "0px",
+            "offsetY": "8px",
+            "blur": "20px",
+            "spread": "-8px"
+          }
+        ]
+      }
+    }
+  },
+  "z": {
+    "sticky": {
+      "$type": "number",
+      "$value": 20
+    },
+    "overlay": {
+      "$type": "number",
+      "$value": 60
+    },
+    "modal": {
+      "$type": "number",
+      "$value": 70
+    },
+    "dropdown": {
+      "$type": "number",
+      "$value": 75,
+      "$description": "Select, menu and popover lists. Above modal on purpose: they open from controls inside dialogs and sheets, and below modal the scrim would swallow their clicks."
+    },
+    "toast": {
+      "$type": "number",
+      "$value": 80
+    },
+    "tooltip": {
+      "$type": "number",
+      "$value": 90
+    }
+  },
+  "font": {
+    "family": {
+      "sans": {
+        "$type": "fontFamily",
+        "$value": [
+          "Inter Variable",
+          "Inter",
+          "IBM Plex Sans Arabic",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$description": "Inter for Latin, IBM Plex Sans Arabic for Arabic"
+      }
+    },
+    "size": {
+      "2xs": {
+        "$type": "dimension",
+        "$value": "0.6875rem",
+        "$description": "Only the words under a tab icon and initials in a face"
+      },
+      "xs": {
+        "$type": "dimension",
+        "$value": "0.75rem"
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "0.8125rem"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "0.8125rem"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "0.9375rem"
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "0.9375rem"
+      },
+      "2xl": {
+        "$type": "dimension",
+        "$value": "1.25rem"
+      },
+      "3xl": {
+        "$type": "dimension",
+        "$value": "1.625rem"
+      },
+      "timer": {
+        "$type": "dimension",
+        "$value": "4rem",
+        "$description": "The recording clock: readable at arm's length"
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400,
+        "$description": "Reading"
+      },
+      "medium": {
+        "$type": "fontWeight",
+        "$value": 500,
+        "$description": "Buttons, names, labels"
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$value": 600,
+        "$description": "Headings"
+      }
+    },
+    "leading": {
+      "tight": {
+        "$type": "number",
+        "$value": 1.2
+      },
+      "snug": {
+        "$type": "number",
+        "$value": 1.4
+      },
+      "normal": {
+        "$type": "number",
+        "$value": 1.45
+      }
+    },
+    "tracking": {
+      "display": {
+        "$type": "dimension",
+        "$value": "-0.015em",
+        "$description": "Headings"
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "fast": {
+        "$type": "duration",
+        "$value": "140ms",
+        "$description": "hover, exit"
+      },
+      "normal": {
+        "$type": "duration",
+        "$value": "220ms",
+        "$description": "enter, expand"
+      },
+      "slow": {
+        "$type": "duration",
+        "$value": "320ms",
+        "$description": "large surfaces: sheets, page changes"
+      }
+    },
+    "ease": {
+      "standard": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.2,
+          0,
+          0,
+          1
+        ]
+      },
+      "emphasised": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.05,
+          0.7,
+          0.1,
+          1
+        ]
+      }
+    }
+  },
+  "component": {
+    "control": {
+      "height": {
+        "sm": {
+          "$type": "dimension",
+          "$value": "1.625rem"
+        },
+        "md": {
+          "$type": "dimension",
+          "$value": "2rem"
+        },
+        "lg": {
+          "$type": "dimension",
+          "$value": "2.25rem"
+        }
+      }
+    },
+    "button": {
+      "primary": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.semantic.brand}"
+        },
+        "bg-hover": {
+          "$type": "color",
+          "$value": "{color.semantic.brand-hover}"
+        },
+        "bg-active": {
+          "$type": "color",
+          "$value": "{color.semantic.brand-active}"
+        },
+        "fg": {
+          "$type": "color",
+          "$value": "{color.semantic.brand-foreground}"
+        }
+      },
+      "secondary": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.semantic.surface-card}"
+        },
+        "bg-hover": {
+          "$type": "color",
+          "$value": "{color.semantic.surface-inset}"
+        },
+        "fg": {
+          "$type": "color",
+          "$value": "{color.semantic.text}"
+        }
+      },
+      "danger": {
+        "bg": {
+          "$type": "color",
+          "$value": "{color.semantic.danger-bg}"
+        },
+        "bg-hover": {
+          "$type": "color",
+          "$value": "{color.semantic.danger-hover}"
+        },
+        "fg": {
+          "$type": "color",
+          "$value": "{color.semantic.danger-fg}"
+        }
+      }
+    },
+    "topbar": {
+      "height": {
+        "$type": "dimension",
+        "$value": "3.25rem"
+      }
+    },
+    "tabbar": {
+      "height": {
+        "$type": "dimension",
+        "$value": "3.375rem"
+      }
+    },
+    "badge": {
+      "height": {
+        "$type": "dimension",
+        "$value": "1.25rem"
+      }
+    },
+    "sidebar": {
+      "width": {
+        "$type": "dimension",
+        "$value": "12.75rem",
+        "$description": "The menu of the console on wide screens"
+      }
+    }
+  },
+  "density": {
+    "$description": "Other sizes of the tokens above. narrow = the console and sign-in page on a small screen (under 1024px). site = the phone app, always: gloves and sun.",
+    "narrow": {
+      "font": {
+        "size": {
+          "sm": {
+            "$type": "dimension",
+            "$value": "0.8125rem"
+          },
+          "md": {
+            "$type": "dimension",
+            "$value": "0.875rem"
+          },
+          "lg": {
+            "$type": "dimension",
+            "$value": "1rem"
+          },
+          "xl": {
+            "$type": "dimension",
+            "$value": "1rem"
+          }
+        }
+      },
+      "size": {
+        "tap-target": {
+          "$type": "dimension",
+          "$value": "2.75rem"
+        }
+      },
+      "component": {
+        "control": {
+          "height": {
+            "sm": {
+              "$type": "dimension",
+              "$value": "2.75rem"
+            },
+            "md": {
+              "$type": "dimension",
+              "$value": "2.75rem"
+            },
+            "lg": {
+              "$type": "dimension",
+              "$value": "3rem"
+            }
+          }
+        }
+      }
+    },
+    "site": {
+      "font": {
+        "size": {
+          "sm": {
+            "$type": "dimension",
+            "$value": "0.8125rem"
+          },
+          "md": {
+            "$type": "dimension",
+            "$value": "0.9375rem"
+          },
+          "lg": {
+            "$type": "dimension",
+            "$value": "1rem"
+          },
+          "xl": {
+            "$type": "dimension",
+            "$value": "1.0625rem"
+          }
+        }
+      },
+      "size": {
+        "tap-target": {
+          "$type": "dimension",
+          "$value": "3.25rem"
+        },
+        "icon-md": {
+          "$type": "dimension",
+          "$value": "1.25rem"
+        },
+        "icon-lg": {
+          "$type": "dimension",
+          "$value": "1.375rem"
+        },
+        "check": {
+          "$type": "dimension",
+          "$value": "1.75rem"
+        }
+      },
+      "component": {
+        "control": {
+          "height": {
+            "sm": {
+              "$type": "dimension",
+              "$value": "2.75rem"
+            },
+            "md": {
+              "$type": "dimension",
+              "$value": "2.75rem"
+            },
+            "lg": {
+              "$type": "dimension",
+              "$value": "3.25rem"
+            }
+          }
+        },
+        "badge": {
+          "height": {
+            "$type": "dimension",
+            "$value": "1.375rem"
+          }
+        }
+      }
+    }
+  }
+}
