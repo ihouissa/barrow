@@ -36,6 +36,23 @@ describe('from report to done', () => {
   });
 });
 
+describe('the list in pages', () => {
+  it('shows every issue once, also when many were reported at the same moment', async () => {
+    const clientCreatedAt = new Date().toISOString();
+    const ids: string[] = [];
+    for (let n = 0; n < 14; n += 1) ids.push((await add(P.worker, { clientCreatedAt, kind: 'defect', text: `Same moment ${n}` })).id);
+    for (const sort of ['priority', 'newest', 'oldest']) {
+      const seen: string[] = [];
+      for (let offset = 0; offset < 14; offset += 3) {
+        const page = (await t.as(P.supervisor, 'GET', `/v1/issues?q=Same%20moment&sort=${sort}&limit=3&offset=${offset}`)).json;
+        expect(page.total).toBe(14);
+        seen.push(...page.items.map((i: any) => i.id));
+      }
+      expect([...seen].sort()).toEqual([...ids].sort());
+    }
+  });
+});
+
 describe('who may do what', () => {
   it('workers and subcontractors see only what they reported or own; supervisors see all on their sites', async () => {
     const i = await add(P.worker, { kind: 'injury', text: 'PRIVATE cut hand' });
