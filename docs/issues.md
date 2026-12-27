@@ -31,6 +31,10 @@ This step needs signal. If the signal drops, stay on the issue and press **Close
 
 ![A closed issue](screenshots/04-phone-issue-done.png)
 
+## Find an issue
+
+**Open** has the most urgent first, then the oldest. **Done** has the newest reports first. The phone shows 50 at a time: under the list you see how many there are, and **Show more issues** opens the next ones.
+
 On the console, **Issues** shows the same list for the whole site, and one press opens everything that happened.
 
 ![An issue on the console](screenshots/11-console-issue.png)

@@ -85,11 +85,12 @@ export const issueRoutes: ZPlugin = async (app) => {
     else if (q.owner) c.push(sql`i.owner_user_id = ${q.owner === 'me' ? a.userId : q.owner}`);
     if (q.q) c.push(sql`(i.text ilike ${like(q.q)} or i.owner_name ilike ${like(q.q)} or a.name ilike ${like(q.q)}
       or exists (select 1 from recordings v where v.issue_id = i.id and v.removed_at is null and v.words ilike ${like(q.q)}))`);
+    // Ends with the id: issues of the same moment keep one order, so no page skips or repeats one.
     const order = {
       newest: sql`i.client_created_at desc`, oldest: sql`i.client_created_at asc`,
       priority: sql`array_position(array['urgent','high','normal','low'], i.priority), i.client_created_at asc`,
     }[q.sort];
-    const rows = await withContext(db, dbContext(a), async (trx) => (await select(sql.join(c, sql` and `), sql`order by ${order} limit ${q.limit} offset ${q.offset}`).execute(trx)).rows);
+    const rows = await withContext(db, dbContext(a), async (trx) => (await select(sql.join(c, sql` and `), sql`order by ${order}, i.id limit ${q.limit} offset ${q.offset}`).execute(trx)).rows);
     return { total: Number(rows[0]?.total ?? 0), items: rows.map(toIssue) };
   });
 

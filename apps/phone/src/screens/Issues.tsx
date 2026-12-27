@@ -1,6 +1,6 @@
 import { ISSUE_KIND_LABELS, allWords, timeAgo, type Issue } from '@barrow/shared';
 import { Button, EmptyState, PriorityBadge, StatusChip, ToggleGroup, ToggleGroupItem } from '@barrow/ui';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { CircleCheck, Plus, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -14,6 +14,7 @@ import { useQueueCtx } from '../lib/useQueue';
 
 const VIEWS = { open: 'Open', mine: 'Mine to fix', closed: 'Done' } as const;
 type View = keyof typeof VIEWS;
+const PAGE = 50;
 
 export function IssueRow({ i }: { i: Issue }) {
   const Icon = ISSUE_ICONS[i.kind];
@@ -35,9 +36,10 @@ export function Issues() {
   const online = useOnline();
   const queue = useQueueCtx();
   const [view, setView] = useState<View>('open');
-  const issues = useQuery({
-    queryKey: ['issues', site.id, view], enabled: online,
-    queryFn: () => api.issues({ siteId: site.id, limit: 50, ...(view === 'closed' ? { status: 'closed' } : { openOnly: true, sort: 'priority', owner: view === 'mine' ? 'me' : undefined }) }),
+  const issues = useInfiniteQuery({
+    queryKey: ['issues', site.id, view], initialPageParam: 0, enabled: online,
+    queryFn: ({ pageParam }) => api.issues({ siteId: site.id, limit: PAGE, offset: pageParam, ...(view === 'closed' ? { status: 'closed' } : { openOnly: true, sort: 'priority', owner: view === 'mine' ? 'me' : undefined }) }),
+    getNextPageParam: (last, all) => (all.length * PAGE < last.total ? all.length * PAGE : undefined),
   });
   return (
     <div className="flex flex-col gap-4">
@@ -45,8 +47,18 @@ export function Issues() {
       <ToggleGroup type="single" value={view} onValueChange={(v) => v && setView(v as View)} aria-label="Show" track>{Object.entries(VIEWS).map(([k, l]) => <ToggleGroupItem key={k} value={k} variant="view">{l}</ToggleGroupItem>)}</ToggleGroup>
       <QueuePanel items={queue.items.filter((q) => q.kind === 'issue')} online={online} onChange={queue.reload} onSendNow={() => void queue.flush()} />
       <Loaded query={issues}>
-        {(d) => d.items.length ? <ul className="flex flex-col divide-y divide-border">{d.items.map((i) => <li key={i.id}><IssueRow i={i} /></li>)}</ul>
-          : <EmptyState icon={CircleCheck} title={view === 'mine' ? 'Nothing for you to fix' : view === 'closed' ? 'Nothing done yet' : 'No open issues'} description={can('issue.seeAll') ? undefined : 'You see issues that you reported or that are yours to fix.'} />}
+        {(d) => {
+          const items = d.pages.flatMap((p) => p.items);
+          const total = d.pages.at(-1)!.total;
+          if (!items.length) return <EmptyState icon={CircleCheck} title={view === 'mine' ? 'Nothing for you to fix' : view === 'closed' ? 'Nothing done yet' : 'No open issues'} description={can('issue.seeAll') ? undefined : 'You see issues that you reported or that are yours to fix.'} />;
+          return (
+            <>
+              <ul className="flex flex-col divide-y divide-border">{items.map((i) => <li key={i.id}><IssueRow i={i} /></li>)}</ul>
+              {total > PAGE ? <p role="status" className="text-center text-sm text-fg-secondary">{issues.isFetchNextPageError ? 'More issues did not load. Try again.' : issues.hasNextPage ? `${items.length} of ${total} issues` : `All ${total} issues`}</p> : null}
+              {issues.hasNextPage ? <Button variant="secondary" size="tap" loading={issues.isFetchingNextPage} onClick={() => void issues.fetchNextPage()}>Show more issues</Button> : null}
+            </>
+          );
+        }}
       </Loaded>
     </div>
   );
