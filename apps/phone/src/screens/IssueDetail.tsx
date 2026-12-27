@@ -30,7 +30,7 @@ export function IssueDetail() {
   return (
     <div className="flex flex-col gap-4">
       <Back to="/issues">Issues</Back>
-      {q.error instanceof HttpError && q.error.status === 404 ? <EmptyState icon={TriangleAlert} title="This issue is not here" description="It was removed, or it is not yours to see." /> : <Loaded query={q}>{(i) => <Body i={i} />}</Loaded>}
+      {q.error instanceof HttpError && q.error.status === 404 ? <EmptyState icon={TriangleAlert} title="This issue is not here" description="It was removed, or it is not yours to see." /> : <Loaded query={q}>{(i) => <Body key={i.id} i={i} />}</Loaded>}
     </div>
   );
 }
@@ -40,6 +40,7 @@ function Body({ i }: { i: Detail }) {
   const { timeZone } = useCompany();
   const [sheet, setSheet] = useState<'close' | 'owner' | null>(null);
   const [text, setText] = useState('');
+  const fix = useFix();
   const manage = !!role && atLeast(role, 'supervisor');
   const works = manage || i.ownerUserId === me.user.id;
   const open = i.status !== 'closed';
@@ -99,22 +100,27 @@ function Body({ i }: { i: Detail }) {
         </form>
       </section>
       <Sheet open={sheet !== null} onOpenChange={(o) => !o && setSheet(null)}>
-        <SheetContent side="bottom" className="mx-auto max-w-md px-4">{sheet === 'close' ? <Close id={i.id} onDone={() => setSheet(null)} /> : <Owner i={i} onDone={() => setSheet(null)} />}</SheetContent>
+        <SheetContent side="bottom" className="mx-auto max-w-md px-4">{sheet === 'close' ? <Close id={i.id} fix={fix} onDone={() => setSheet(null)} /> : <Owner i={i} onDone={() => setSheet(null)} />}</SheetContent>
       </Sheet>
     </>
   );
 }
 
-function Close({ id, onDone }: { id: string; onDone: () => void }) {
+/** What the person says about the fix. It lives outside the sheet: after a lost signal they can close the sheet, open it again, and send the same photos and recording. */
+function useFix() {
   const [outcome, setOutcome] = useState<Outcome>('fixed');
   const [note, setNote] = useState('');
-  const [tried, setTried] = useState(false);
-  const photos = usePhotos();
   const [voice, setVoice] = useState<Voice | null>(null);
+  const photos = usePhotos();
+  return { outcome, setOutcome, note, setNote, voice, setVoice, photos };
+}
+
+function Close({ id, fix: { outcome, setOutcome, note, setNote, voice, setVoice, photos }, onDone }: { id: string; fix: ReturnType<typeof useFix>; onDone: () => void }) {
+  const [tried, setTried] = useState(false);
   const said = !!note.trim() || !!voice;
   const save = useSave(async () => {
     if (voice) await api.addFixVoice(id, voice);
-    for (const p of photos.photos) await api.addFixPhoto(id, p.file);
+    for (const p of photos.photos) await api.addFixPhoto(id, p.id, p.file);
     return api.closeIssue(id, { outcome, doneNote: note });
   }, { done: 'Done. Nice work.', refresh: ['issue', 'issues'], then: () => { if (voice) void dropDraft(voice.clientRecordingId); onDone(); } });
   return (

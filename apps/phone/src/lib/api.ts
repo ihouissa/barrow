@@ -45,7 +45,8 @@ export const api = {
   setStatus: (id: string, status: 'open' | 'in_progress') => send('POST', `/v1/issues/${id}/status`, { status }),
   comment: (id: string, text: string) => send('POST', `/v1/issues/${id}/comments`, { text }),
   closeIssue: (id: string, body: unknown) => send('POST', `/v1/issues/${id}/close`, body),
-  addFixPhoto: (id: string, file: File) => upload(`/v1/issues/${id}/photos?stage=after`, 'clientPhotoId', crypto.randomUUID(), file, file.name || 'photo.jpg'),
+  /** `photoId` stays the same on every try, so the API keeps a photo that is sent twice only once. */
+  addFixPhoto: (id: string, photoId: string, file: File) => upload(`/v1/issues/${id}/photos?stage=after`, 'clientPhotoId', photoId, file, file.name || 'photo.jpg'),
   addFixVoice: (id: string, v: Voice) => upload(`/v1/issues/${id}/recording?stage=after`, 'clientRecordingId', v.clientRecordingId, new Blob([v.data], { type: v.type }), 'voice'),
   voiceLink: async (id: string) => fileLink((await get(recordingSchema, `/v1/recordings/${id}`)).url),
   saveWords: (id: string, words: string) => send('PATCH', `/v1/recordings/${id}`, { words }),
