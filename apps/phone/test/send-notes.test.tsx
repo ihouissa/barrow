@@ -45,6 +45,8 @@ describe('Send to Sitehand', () => {
   });
   it('a note that is older than the list can still be sent from its own page', async () => { show(`/notes/send?id=${id(8)}`); await screen.findByText('An old note'); await press('Next: look at 1 note'); expect(screen.getByText('An old note')).toBeInTheDocument(); });
   it('a refusal from the server is shown, and no file appears', async () => {
-    answer = () => json({ error: 'too_big', message: 'These notes are too big for one file.' }, 413); show(`/notes/send?id=${id(2)}`); await screen.findByText('Note 3'); await press('Next: look at 1 note'); await press('Make the file'); expect(await screen.findByText('That was not saved')).toBeInTheDocument(); expect(screen.getByText(/Choose fewer notes/)).toBeInTheDocument(); expect(screen.queryByText('The file is ready')).not.toBeInTheDocument();
+    answer = () => json({ error: 'too_big', message: 'These notes are too big for one file.' }, 413); show(`/notes/send?id=${id(2)}`); await screen.findByText('Note 3'); await press('Next: look at 1 note'); await press('Make the file'); expect(await screen.findByText('That was not saved')).toBeInTheDocument(); 
+    // The whole text: for a moment a hidden copy, with the title in front, is there for screen readers.
+    expect(screen.getByText('These notes are too big for one file. Choose fewer notes, or leave out the sound.')).toBeInTheDocument(); expect(screen.queryByText('The file is ready')).not.toBeInTheDocument();
   });
 });
