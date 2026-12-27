@@ -25,6 +25,8 @@ export function friendlyError(err: unknown): string {
     case 'company_forbidden':
     case 'no_active_membership': return 'You do not have access to this company now.';
     case 'invalid_text': return 'Some characters cannot be saved. Remove them and try again.';
+    case 'too_big': return 'These notes are too big for one file. Choose fewer notes, or leave out the sound.';
+    case 'no_words_yet': return 'A voice note has no words yet. Wait a moment, or add the sound.';
     case 'already_issue': return 'This note is already an issue.';
     case 'already_closed': return 'Somebody already closed this issue.';
     case 'already_removed': return 'This was sent before and then removed.';

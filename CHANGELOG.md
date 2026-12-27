@@ -8,5 +8,6 @@ The first public version.
 - Console: the day, notes, issues, news with who has read it, chat, numbers, people, sites, change log.
 - Speech to words on your own server.
 - For testing: with `SAMPLE_SIGN_IN=on` the apps open without a password, only on your own computer or Tailscale.
+- Send to Sitehand: save chosen notes with their photos as one file, to make a quote. You see what is in the file first, and the change log keeps who saved it.
 - Light and dark, sign-in with an authenticator app for managers, and made-up sample data to try everything.
 - Closing an issue: if the signal drops, press the button again. Photos that are already sent are not sent twice, and closing the sheet keeps what you entered.

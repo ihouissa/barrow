@@ -4,6 +4,7 @@ export const AUDIT_EVENTS = {
   'note.edit': 'Edited a note',
   'note.remove': 'Removed a note',
   'note.to_issue': 'Turned a note into an issue',
+  'note.to_file': 'Saved a note in a file for another app',
   'issue.create': 'Reported an issue',
   'issue.owner': 'Changed who owns an issue',
   'issue.status': 'Changed the status of an issue',

@@ -1,10 +1,10 @@
-import { ISSUE_KINDS, ISSUE_KIND_LABELS, PRIORITIES, PRIORITY_LABELS, atLeast, dayLabel, type Note, type Priority } from '@barrow/shared';
+import { ISSUE_KINDS, ISSUE_KIND_LABELS, PRIORITIES, PRIORITY_LABELS, atLeast, can, dayLabel, type Note, type Priority } from '@barrow/shared';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Badge, Button, ChoiceTile, ChoiceTiles, EmptyState, Field, OptionSelect,
   FileList, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Textarea, ToggleGroup, ToggleGroupItem,
 } from '@barrow/ui';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, EyeOff, PenLine, StickyNote, Trash2, TriangleAlert } from 'lucide-react';
+import { ArrowRight, EyeOff, FileOutput, PenLine, StickyNote, Trash2, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Back, Loaded, PinLink } from '../components/bits';
@@ -61,6 +61,7 @@ function Body({ n }: { n: Note }) {
       {mine ? <section className="flex flex-col gap-2"><h2 className="text-lg leading-tight">Add evidence</h2><AddEvidence noteId={n.id} /></section> : null}
       {n.issueId ? <Button asChild variant="secondary" size="tap" block><Link to={`/issues/${n.issueId}`}><TriangleAlert aria-hidden className="size-icon-md" />Open the issue<ArrowRight aria-hidden className="ml-auto size-icon-md" /></Link></Button>
         : mine || manage ? <Button size="tap" block onClick={() => setSheet('issue')}><TriangleAlert aria-hidden className="size-icon-md" />Turn into an issue</Button> : null}
+      {mine || (role && can(role, 'note.saveAnyAsFile')) ? <Button asChild variant="secondary" size="tap" block><Link to={`/notes/send?id=${n.id}`}><FileOutput aria-hidden className="size-icon-md" />Send to Sitehand</Link></Button> : null}
       {mine || role === 'manager' ? (
         <div className="flex gap-2">
           {mine ? <Button variant="secondary" size="tap" className="flex-1 px-2" onClick={() => setSheet('edit')}><PenLine aria-hidden className="size-icon-md" />Edit</Button> : null}

@@ -25,6 +25,7 @@ The one exception is **site chat**. A company sees a chat only after its own man
 |---|---|---|---|---|
 | Notes on their sites | read, add | read, add | read, add | all sites, remove any |
 | "Crew only" notes | no | yes | yes | yes |
+| Save notes as a file | own | own | all that they see | all |
 | Issues | own and assigned | own and assigned | all on their sites | all, remove |
 | Close an issue | if they own it | if they own it | yes | yes |
 | Site news | read | read | send, see who read it | also approve |
@@ -40,6 +41,14 @@ A person joins one site at a time, and a site manager approves each request.
 - A note belongs to one site and one day, and optionally to a place. It needs words, a photo or a recording.
 - A note can become one issue. Words, place, photos and the recording are copied; the writer stays the reporter.
 - An issue cannot be closed without saying what was done, in words or in a recording.
+
+## Notes as a file for another app
+
+`POST /v1/notes/file` gives one JSON file with the chosen notes and their photos. [The format](../apps/api/src/family/notes.md) is shared by the All Hands Build apps, and so are its test cases. The server makes the file, not the phone, so the rules hold for everybody:
+
+- The database rules decide which notes the person can see. One note that they may not take stops the whole file.
+- Photos are made smaller, 2000 pixels at most. The file holds no position, video or document, and the sound only when the person asks for it.
+- Each note gets its own line in the change log, before the file goes out. The line never holds the words.
 
 ## Photos
 

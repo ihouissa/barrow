@@ -15,6 +15,8 @@ export const PERMISSIONS = {
   'issue.seeAll': 'supervisor',
   'issue.manage': 'supervisor',
   'note.toIssue': 'supervisor',
+  /** Save notes of other people as a file. Everybody may do this with their own notes. */
+  'note.saveAnyAsFile': 'supervisor',
   'news.read': 'subcontractor',
   'news.send': 'supervisor',
   'news.approve': 'manager',

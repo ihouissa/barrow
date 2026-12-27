@@ -1,7 +1,7 @@
 import { clock, createNoteBody, dayLabel, type Note, type Site } from '@barrow/shared';
 import { ActionBar, Avatar, Badge, Button, Card, EmptyState, FileList, Input, useToast } from '@barrow/ui';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
-import { Camera, CircleCheck, EyeOff, MapPin, Mic, PenLine, Search, StickyNote, TriangleAlert, X } from 'lucide-react';
+import { Camera, CircleCheck, EyeOff, FileOutput, MapPin, Mic, PenLine, Search, StickyNote, TriangleAlert, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Loaded, Title } from '../components/bits';
@@ -89,7 +89,7 @@ export function Notes() {
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <Title action={<Button variant="ghost" size="tap" className="-mr-3 px-3 text-link" aria-expanded={searching} onClick={() => { setSearching(!searching); setText(''); setArea(''); }}>{searching ? <><X aria-hidden className="size-icon-md" />Close</> : <><Search aria-hidden className="size-icon-md" />Find</>}</Button>}>Notes</Title>
+      <Title action={<div className="-mr-3 flex">{online && !searching ? <Button asChild variant="ghost" size="tap" className="px-3 text-link"><Link to="/notes/send"><FileOutput aria-hidden className="size-icon-md" />Send</Link></Button> : null}<Button variant="ghost" size="tap" className="px-3 text-link" aria-expanded={searching} onClick={() => { setSearching(!searching); setText(''); setArea(''); }}>{searching ? <><X aria-hidden className="size-icon-md" />Close</> : <><Search aria-hidden className="size-icon-md" />Find</>}</Button></div>}>Notes</Title>
       {searching ? (
         <div className="flex flex-col gap-2">
           <Input size="lg" autoFocus type="search" aria-label="Find a note" placeholder="Word, name or place" value={text} onChange={(e) => setText(e.target.value)} />

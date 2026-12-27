@@ -32,6 +32,7 @@
 - **Report an issue.** Somebody owns it, and it closes only with a record of what was done.
 - **Send site news** and see who has read it: crane lifts, pours, closed roads.
 - **Talk with other companies** on the same site in one chat, while their notes and issues stay private.
+- **Send notes to a quote.** Save chosen notes with their photos as one file, and open it in [Sitehand](https://github.com/ihouissa/sitehand).
 - **Work without signal.** Notes and issues are saved on the phone and go out later.
 - **Keep a change log** that nobody can edit without a trace.
 
@@ -104,7 +105,7 @@ New here, or not sure? Ask. Simple questions are welcome, and we follow a short 
 - The buttons and menus are only in English. Notes can be in any language, and Arabic runs from right to left.
 - The computer makes mistakes when it writes down speech: about 6 words in 100 in clear English, about 16 in Arabic, in a small test. The recording always stays, and people can correct the words.
 - Without signal you can write, but not read older notes.
-- It does not translate, read drawings or connect to other software.
+- It does not translate or read drawings. The only way to other software is a file with notes for Sitehand.
 
 **Before other people use it:** this setup is for trying Barrow on your own computer. Its passwords are public examples. Read [settings](docs/settings.md#before-other-people-use-it) and [security](SECURITY.md) first.
 

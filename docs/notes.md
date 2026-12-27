@@ -33,6 +33,18 @@ Barrow removes the position from photos and videos. **Documents stay as they are
 
 You cannot remove one photo or file yet, only the whole note.
 
+## Send notes to Sitehand
+
+[Sitehand](https://github.com/ihouissa/sitehand) makes quotes. A note such as "The bathroom wall has water damage" can become a line in a quote, with its photo. There is no live link: you save a file here and open it there.
+
+1. In the phone app, open **Notes** and press **Send**. Or open one note and press **Send to Sitehand**.
+2. Choose up to 20 notes. You can choose your own notes. A supervisor or a site manager can choose all notes that they can see.
+3. Read **What is in the file**. The words of a voice note go along. The sound goes only when you choose it.
+4. Press **Make the file**, then **Save the file**.
+5. In Sitehand, open **Walks**, press **Open notes** and choose the file.
+
+**The file leaves Barrow.** Anybody who has it can read it, and Barrow cannot take it back. It holds the words, photos, place, site, day, and the name and employer of the writer. It does not hold a position, a video or a document. The change log keeps who saved which note.
+
 ## Without signal
 
 The app says **No signal** and keeps what you add on the phone. It goes out by itself when the signal is back. Do not sign out before that.

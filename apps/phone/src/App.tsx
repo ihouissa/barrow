@@ -12,6 +12,7 @@ import { NewIssue } from './screens/NewIssue';
 import { NewNews } from './screens/NewNews';
 import { NewNote } from './screens/NewNote';
 import { News } from './screens/News';
+import { SendNotes } from './screens/SendNotes';
 import { NoteDetail } from './screens/NoteDetail';
 import { Notes } from './screens/Notes';
 import { Welcome } from './screens/Welcome';
@@ -42,6 +43,7 @@ function Gate() {
       <Route element={<Layout key={s.site.id} />}>
         <Route index element={<Notes />} />
         <Route path="notes/new" element={<NewNote />} />
+        <Route path="notes/send" element={<SendNotes />} />
         <Route path="notes/:id" element={<NoteDetail />} />
         <Route path="issues" element={<Issues />} />
         <Route path="issues/new" element={<NewIssue />} />

@@ -72,4 +72,6 @@ export type RecordingState = (typeof RECORDING_STATES)[number];
 export const RECORDING_LIMITS = { maxSeconds: 180, warnSeconds: 150, maxBytes: 10 * 1024 * 1024 } as const;
 /** Videos and documents on a note. A phone makes about 60 to 130 MB for a minute in full HD. */
 export const FILE_LIMITS = { maxPerItem: 5, maxBytes: 90 * 1024 * 1024, maxVideoSeconds: 180 } as const;
+/** Notes that a person saves as one file for another app. The size is before the photos become text, which makes them a third larger. */
+export const NOTES_FILE_LIMITS = { maxNotes: 20, maxBytes: 40 * 1024 * 1024, photoSide: 2000 } as const;
 export const PHOTO_LIMITS = { maxPerItem: 5, maxBytes: 10 * 1024 * 1024, mimeTypes: ['image/jpeg', 'image/png', 'image/webp'] } as const;

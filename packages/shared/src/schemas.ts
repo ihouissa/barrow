@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  COMPANY_TYPES, ISSUE_KINDS, ISSUE_STATUSES, MEMBERSHIP_STATUSES, NEWS_APPROVAL_POLICIES, NEWS_KINDS, NEWS_STATUSES, NOTE_VISIBILITIES, OUTCOMES, PHOTO_STAGES, PRIORITIES, RECORDING_STATES, ROLES, SITE_STATUSES,
+  COMPANY_TYPES, ISSUE_KINDS, ISSUE_STATUSES, MEMBERSHIP_STATUSES, NEWS_APPROVAL_POLICIES, NEWS_KINDS, NEWS_STATUSES, NOTES_FILE_LIMITS, NOTE_VISIBILITIES, OUTCOMES, PHOTO_STAGES, PRIORITIES, RECORDING_STATES, ROLES, SITE_STATUSES,
 } from './taxonomy.js';
 
 export const uuid = z.string().uuid();
@@ -97,6 +97,7 @@ export const noteQuery = z.object({
 });
 export const noteList = z.object({ total: z.number().int(), items: z.array(noteSchema) });
 export const createNoteResponse = z.object({ duplicate: z.boolean(), note: noteSchema });
+export const notesFileBody = z.object({ noteIds: z.array(uuid).min(1).max(NOTES_FILE_LIMITS.maxNotes).refine((a) => new Set(a).size === a.length, 'The same note twice'), withSound: z.boolean().default(false) });
 export const noteToIssueBody = z.object({ kind: z.enum(ISSUE_KINDS), priority: z.enum(PRIORITIES).default('normal'), ownerUserId: uuid.nullable().default(null) });
 
 // ---------- issues ----------
