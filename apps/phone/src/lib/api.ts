@@ -37,6 +37,8 @@ export const api = {
   note: async (id: string) => withPhotos(await get(noteSchema, `/v1/notes/${id}`)),
   editNote: (id: string, body: unknown) => send('PATCH', `/v1/notes/${id}`, body),
   removeNote: (id: string) => send('DELETE', `/v1/notes/${id}`),
+  /** One file with these notes and their photos, for another app. */
+  notesFile: (body: { noteIds: string[]; withSound: boolean }) => send<unknown>('POST', '/v1/notes/file', body),
   noteToIssue: (id: string, body: unknown) => send<{ issueId: string }>('POST', `/v1/notes/${id}/issue`, body),
 
   issues: async (q: RequestOptions['query']) => { const r = await get(issueList, '/v1/issues', q); return { ...r, items: r.items.map(withPhotos) }; },

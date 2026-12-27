@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { sql, type RawBuilder } from 'kysely';
-import { atLeast, can, createNoteBody, createNoteResponse, editNoteBody, errorSchema, noteList, noteQuery, noteSchema, noteToIssueBody, okSchema, uuid, type Note } from '@barrow/shared';
+import { atLeast, can, createNoteBody, createNoteResponse, editNoteBody, errorSchema, noteList, noteQuery, noteSchema, noteToIssueBody, notesFileBody, okSchema, uuid, type Note } from '@barrow/shared';
 import { actorOf, dbContext, type AuthInfo } from '../auth.js';
 import { withContext, type Trx } from '../db.js';
 import { conflict, forbidden, notFound } from '../errors.js';
 import { audit } from '../services/audit.js';
 import { copyNoteFiles, filesOf, removeFilesOf, withFileLinks } from '../services/files.js';
+import { buildNotesFile, notesForFile } from '../services/notesFile.js';
 import { copyNotePhotos, photosOf, removePhotosOf } from '../services/photos.js';
 import { copyNoteRecording, recordingsOf, removeRecordingsOf, withLinks } from '../services/recordings.js';
 import { withUrls } from '../services/signedUrl.js';
@@ -120,6 +121,29 @@ export const noteRoutes: ZPlugin = async (app) => {
     for (const k of keys) await storage.deleteFile(k).catch(() => undefined);
     announce(a, 'note.changed', row);
     return { ok: true as const };
+  });
+
+  app.post('/v1/notes/file', {
+    onRequest: member,
+    schema: {
+      tags: ['notes'], summary: 'Save notes with their photos as one file, for another app such as Sitehand. Your own notes, or any note for a supervisor. Each note gets a line in the change log. No position, videos or documents; the sound only when asked.',
+      body: notesFileBody, response: { 200: z.string(), 403: errorSchema, 404: errorSchema, 409: errorSchema, 413: errorSchema },
+    },
+  }, async (req, reply) => {
+    const a = req.auth;
+    const { noteIds, withSound } = req.body;
+    const read = async (trx: Trx) => {
+      const notes = await notesForFile(trx, a.companyId!, noteIds);
+      if (notes.length !== noteIds.length) throw notFound('Note');
+      if (!can(a.role!, 'note.saveAnyAsFile') && notes.some((n) => n.author_user_id !== a.userId)) throw forbidden('You can save your own notes. A supervisor can save the notes of everybody.');
+      return notes;
+    };
+    const file = await buildNotesFile(storage, await withContext(db, dbContext(a), read), withSound);
+    // Making the file takes time. Look again, so a note that was removed or hidden meanwhile does not go out, and log it before it goes.
+    await withContext(db, dbContext(a), async (trx) => {
+      for (const n of await read(trx)) await audit(trx, actorOf(a), 'note.to_file', { targetType: 'note', targetId: n.id, metadata: { photos: n.photos.length, sound: withSound && !!n.recording, crewOnly: n.visibility === 'crew', notesInFile: noteIds.length } });
+    });
+    return reply.header('content-type', 'application/json; charset=utf-8').header('content-disposition', 'attachment; filename="barrow-notes.json"').header('cache-control', 'no-store').send(file);
   });
 
   app.post('/v1/notes/:id/issue', {
