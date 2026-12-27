@@ -81,7 +81,7 @@ They all have the password `Barrow-Site-1!`.
 | `pending@barrow.test` | Nadia, waiting to be let in | Phone: the waiting screen |
 | `platform@barrow.test` | Pat, runs this copy of Barrow | Console: companies. Asks you to set up an authenticator app. |
 
-To sign in with one tap instead, put `SAMPLE_SIGN_IN=on` in a file `infra/.env` and run `pnpm app` again.
+To test without a password, put `SAMPLE_SIGN_IN=on` in a file `infra/.env` and run `pnpm app` again. Both apps then open as Ruth. Sign out to choose another person with one tap.
 
 ## Build it with us
 Barrow is free and open source, and it is at an early stage. It gets better with help from people on site and people in the site office. **You do not need to write code.**

@@ -1,3 +1,4 @@
+import { stopTestSignIn, TEST_PERSON } from '@barrow/ui';
 import { UserManager, WebStorageStateStore, type User } from 'oidc-client-ts';
 import { CLIENT_ID, ISSUER } from './config';
 import { clearMirror, mirrorSession } from './session-mirror';
@@ -44,6 +45,7 @@ export async function getAccessToken(): Promise<string | null> {
 /** The sign-in page opens in the same colours as the app. */
 const look = () => ({ theme: document.documentElement.dataset.theme ?? 'light' });
 export const signIn = () => userManager.signinRedirect({ state: { returnTo: location.pathname }, extraQueryParams: look() });
+export const signInToTest = () => userManager.signinRedirect({ state: { returnTo: location.pathname }, login_hint: TEST_PERSON, extraQueryParams: look() });
 /**
  * Same PKCE request, sent to Keycloak's registration page. A second manager only changes the
  * authorization endpoint; the sign-in state sits in the shared state store, so `userManager` finishes the callback.
@@ -58,6 +60,7 @@ const registrationManager = new UserManager({
 });
 export const signUp = () => registrationManager.signinRedirect({ state: { returnTo: '/' }, extraQueryParams: look() });
 export async function signOut() {
+  stopTestSignIn();
   await clearMirror();
   await userManager.signoutRedirect().catch(async () => {
     await userManager.removeUser();

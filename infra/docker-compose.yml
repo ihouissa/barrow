@@ -168,6 +168,8 @@ services:
     build: { context: .., dockerfile: infra/Dockerfile, target: web }
     restart: unless-stopped
     ports: ["127.0.0.1:6710:6710", "127.0.0.1:6720:6720"]
+    environment:
+      SAMPLE_SIGN_IN: "${SAMPLE_SIGN_IN:-}"
 
 volumes:
   voicemodels:

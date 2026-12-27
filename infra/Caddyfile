@@ -11,8 +11,14 @@
 	header X-Content-Type-Options nosniff
 	header Referrer-Policy same-origin
 	header X-Frame-Options DENY
-	try_files {path} /index.html
-	file_server
+	# "on" only in a test copy (SAMPLE_SIGN_IN): the apps then sign in as a sample person by themselves
+	handle /test-sign-in {
+		respond "{$SAMPLE_SIGN_IN}"
+	}
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
 }
 :6710 {
 	root * /srv/console

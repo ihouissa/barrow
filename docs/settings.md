@@ -38,7 +38,7 @@ Do this **before the first start**. The databases and the sign-in service take t
 | `CORS_ORIGINS` | localhost | Addresses of the two apps that may call the API, with commas |
 | `VOICE_MODEL` | `accurate` | `fast` is for a small server: quicker, with more wrong words, above all in Arabic. [Measurements](how-it-works.md#which-model) |
 | `VOICE_CPUS` | `4` | How many processor cores speech may use |
-| `SAMPLE_SIGN_IN` | empty | `on`: the sign-in page lists the sample people, one tap signs you in |
+| `SAMPLE_SIGN_IN` | empty | `on`: for testing only. The apps open as the sample site manager without a password. Sign out to choose another sample person with one tap |
 
 The API has more settings, for example another mail server or file store: `apps/api/src/config.ts`. In Docker, add them under `api`, `environment` in `infra/docker-compose.yml`.
 

@@ -41,6 +41,16 @@ document.addEventListener('DOMContentLoaded', () => {
   box.append(title, list(sample.people.filter((p) => p.main)), more, make('p', 'sample-or', 'Or sign in with an email'));
   form.before(box);
 
+  // The apps name a sample person when they open this page by themselves. Only the first page has the hint in its
+  // address, so a sign-in that fails stops here. Only this computer and Tailscale: never a public address.
+  const hint = new URLSearchParams(location.search).get('login_hint');
+  const near = /^(localhost|127\.0\.0\.1|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d+\.\d+|[\w.-]+\.ts\.net)$/.test(location.hostname);
+  if (near && hint && sample.people.some((p) => p.email === hint)) {
+    username.value = hint;
+    password.value = sample.password;
+    form.requestSubmit();
+  }
+
   // Coming back with the browser's Back button can restore the page with the buttons still off.
   window.addEventListener('pageshow', () => {
     for (const b of box.querySelectorAll('button')) b.disabled = false;
