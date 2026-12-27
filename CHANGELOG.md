@@ -7,4 +7,5 @@ The first public version.
 - Phone app: spoken and written notes, photos, videos and documents, issues, site news and site chat. Notes and issues also work without signal.
 - Console: the day, notes, issues, news with who has read it, chat, numbers, people, sites, change log.
 - Speech to words on your own server.
+- For testing: with `SAMPLE_SIGN_IN=on` the apps open without a password, only on your own computer or Tailscale.
 - Light and dark, sign-in with an authenticator app for managers, and made-up sample data to try everything.

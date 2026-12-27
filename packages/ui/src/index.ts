@@ -17,3 +17,4 @@ export * from './components/logo';
 export * from './components/voice';
 export * from './components/files';
 export { createTheme, type ThemePref } from './lib/theme';
+export * from './lib/test-sign-in';

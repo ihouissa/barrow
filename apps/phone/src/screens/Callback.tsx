@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { Banner, Button, Spinner } from '@barrow/ui';
+import { allowTestSignIn, Banner, Button, Spinner } from '@barrow/ui';
 import { userManager } from '../lib/auth';
 
 /** OIDC redirect target: exchanges the code (PKCE) for tokens. */
@@ -14,6 +14,7 @@ export function Callback() {
     userManager
       .signinCallback()
       .then((u) => {
+        allowTestSignIn();
         const rt = (u?.state as { returnTo?: string } | undefined)?.returnTo;
         // Full reload so SessionProvider re-reads the stored user.
         window.location.replace(rt && rt.startsWith('/') && !rt.startsWith('/auth') ? rt : '/');

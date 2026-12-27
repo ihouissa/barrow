@@ -1,9 +1,12 @@
-import { Banner, BarrowMark, Button } from '@barrow/ui';
-import { useState } from 'react';
-import { signIn, signUp } from '../lib/auth';
+import { Banner, BarrowMark, Button, wantsTestSignIn } from '@barrow/ui';
+import { useEffect, useState } from 'react';
+import { signIn, signInToTest, signUp } from '../lib/auth';
 
 export function Welcome() {
   const [error, setError] = useState(false);
+  useEffect(() => {
+    void wantsTestSignIn().then((yes) => (yes ? signInToTest() : undefined)).catch(() => setError(true));
+  }, []);
   const go = (fn: () => Promise<void>) => () => void fn().catch(() => setError(true));
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col bg-surface-page px-6 pt-[calc(env(safe-area-inset-top)+3rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)]">

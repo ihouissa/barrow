@@ -1,3 +1,4 @@
+import { allowTestSignIn, stopTestSignIn, TEST_PERSON, wantsTestSignIn } from '@barrow/ui';
 import { UserManager, WebStorageStateStore, type User } from 'oidc-client-ts';
 import * as React from 'react';
 import { configureApi } from '../api/client';
@@ -57,6 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (window.location.pathname === '/auth/callback') {
           callbackPromise ??= userManager.signinRedirectCallback();
           const u = await callbackPromise;
+          allowTestSignIn();
           if (alive) {
             setReturnTo(typeof u.state === 'string' ? u.state : '/');
             setUser(u);
@@ -65,6 +67,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           let u = await userManager.getUser();
           // The access token lives 15 minutes. After a reload, trade the refresh token for a new one instead of signing out.
           if (u?.expired && u.refresh_token) u = await userManager.signinSilent().catch(() => null);
+          if ((!u || u.expired) && (await wantsTestSignIn())) {
+            await userManager.signinRedirect({ state: window.location.pathname + window.location.search, login_hint: TEST_PERSON, extraQueryParams: { theme: document.documentElement.dataset.theme ?? 'light' } });
+            return;
+          }
           if (alive) setUser(u && !u.expired ? u : null);
         }
       } catch (e) {
@@ -98,7 +104,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       error,
       returnTo,
       signIn: () => void userManager.signinRedirect({ state: window.location.pathname + window.location.search, extraQueryParams: { theme: document.documentElement.dataset.theme ?? 'light' } }),
-      signOut: () => void userManager.signoutRedirect(),
+      signOut: () => {
+        stopTestSignIn();
+        void userManager.signoutRedirect();
+      },
     }),
     [user, loading, error, returnTo],
   );
