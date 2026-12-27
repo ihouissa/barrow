@@ -9,3 +9,4 @@ The first public version.
 - Speech to words on your own server.
 - For testing: with `SAMPLE_SIGN_IN=on` the apps open without a password, only on your own computer or Tailscale.
 - Light and dark, sign-in with an authenticator app for managers, and made-up sample data to try everything.
+- Closing an issue: if the signal drops, press the button again. Photos that are already sent are not sent twice, and closing the sheet keeps what you entered.

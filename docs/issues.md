@@ -27,6 +27,8 @@ Open the issue. Under **Who fixes it**, a supervisor or manager chooses anybody 
 3. Say or write what was done. This is required. Add photos of the result.
 4. Press **Close the issue**. The person who reported it sees the answer.
 
+This step needs signal. If the signal drops, stay on the issue and press **Close the issue** again: your words, photos and recording are still there, and nothing is sent twice.
+
 ![A closed issue](screenshots/04-phone-issue-done.png)
 
 On the console, **Issues** shows the same list for the whole site, and one press opens everything that happened.
