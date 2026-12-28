@@ -26,6 +26,14 @@ describe('talking', () => {
     const page = (await t.as(P.manager, 'GET', `/v1/chat/rooms/${room}/messages?limit=2&before=${all.at(-1).id}`)).json;
     expect(page.map((m: any) => m.id)).toEqual(all.slice(-3, -1).map((m: any) => m.id));
   });
+  it('messages of the same moment are all there, one time each, page after page', async () => {
+    await t.owner(`insert into chat_messages (room_id, company_id, author_user_id, author_name, company_name, body, created_at) select $1, $2, $3, 'Ruth', 'Builder', 'same moment ' || n, '2026-01-05T08:00:00Z' from generate_series(1, 7) n`, [room, BUILDER, P.manager.id]);
+    const page = async (before?: string) => (await t.as(P.manager, 'GET', `/v1/chat/rooms/${room}/messages?limit=2${before ? `&before=${before}` : ''}`)).json;
+    const seen: any[] = [];
+    for (let p = await page(); p.length; p = await page(p[0].id)) seen.unshift(...p);
+    expect(seen.filter((m) => m.body.startsWith('same moment'))).toHaveLength(7);
+    expect(seen.map((m) => m.id)).toEqual((await read(P.manager, BUILDER)).json.map((m: any) => m.id));
+  });
 });
 
 describe('sharing an issue', () => {

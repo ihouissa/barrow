@@ -14,6 +14,10 @@ A site chat is one conversation for everybody on a site, also from other compani
 
 Open **Chat**, type and press send. You can remove your own message; a line says that it was removed.
 
+## Read further back
+
+The chat opens at the newest message. Go to the top and press **Earlier messages** to see 100 more. New messages do not move you while you read further back.
+
 ## Share an issue
 
 A supervisor or manager opens an issue on the console and presses **Share in chat**. The chat then shows the kind, the place and the words of that issue, and no more.

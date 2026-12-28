@@ -89,7 +89,7 @@ export function Layout() {
   const news = useQuery({ queryKey: ['news', site.id], queryFn: () => api.news(site.id), enabled: online });
   const unread = news.data?.filter((n) => !n.readAt).length;
   const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]); // braces matter: new browsers return a promise here
+  useEffect(() => { if (pathname !== '/chat') window.scrollTo(0, 0); }, [pathname]); // the chat opens at its newest message by itself; braces matter: new browsers return a promise here
 
   return (
     <PhoneShell

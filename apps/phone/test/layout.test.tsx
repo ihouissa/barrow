@@ -18,7 +18,9 @@ it('moves between tabs, also in browsers where scrollTo returns a promise', asyn
   expect(await screen.findByText('not read')).toBeInTheDocument(); // one unread news item, shown on the tab
   await userEvent.click(screen.getByRole('link', { name: /News/ }));
   expect(screen.getByText('News page')).toBeInTheDocument();
+  expect(window.scrollTo).toHaveBeenCalledTimes(2); // each page starts at its top
   await userEvent.click(screen.getByRole('link', { name: 'Chat' }));
   expect(screen.getByText('Chat page')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Chat' })).toHaveAttribute('aria-current', 'page');
+  expect(window.scrollTo).toHaveBeenCalledTimes(2); // except the chat, which opens at its newest message
 });

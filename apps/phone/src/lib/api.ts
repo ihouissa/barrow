@@ -65,7 +65,7 @@ export const api = {
   setTopics: (topics: NewsKind[] | null) => send('PUT', '/v1/me/news-topics', { topics }),
 
   rooms: () => get(z.array(chatRoomSchema), '/v1/chat/rooms'),
-  messages: (room: string) => get(z.array(chatMessageSchema), `/v1/chat/rooms/${room}/messages`),
+  messages: (room: string, q: RequestOptions['query']) => get(z.array(chatMessageSchema), `/v1/chat/rooms/${room}/messages`, q),
   say: (room: string, body: string) => send('POST', `/v1/chat/rooms/${room}/messages`, { body }),
   unsay: (id: string) => send('DELETE', `/v1/chat/messages/${id}`),
 
