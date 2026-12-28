@@ -43,7 +43,7 @@ export const chatRoutes: ZPlugin = async (app) => {
   }, async (req) => withContext(db, dbContext(req.auth), async (trx) => {
     const r = await room(trx, req.params.id);
     const before = req.query.before ?? null;
-    return (await sql<any>`select * from (select * from chat_messages where room_id = ${r.id} and (${before}::uuid is null or created_at < (select created_at from chat_messages where id = ${before})) order by created_at desc limit ${req.query.limit}) m order by created_at`.execute(trx)).rows.map(toMessage);
+    return (await sql<any>`select * from (select * from chat_messages where room_id = ${r.id} and (${before}::uuid is null or (created_at, id) < (select created_at, id from chat_messages where id = ${before})) order by created_at desc, id desc limit ${req.query.limit}) m order by created_at, id`.execute(trx)).rows.map(toMessage);
   }));
 
   app.post('/v1/chat/rooms/:id/messages', { onRequest: member, schema: { tags: ['chat'], params: idParam, body: chatPostBody, response: { 201: chatMessageSchema, 404: errorSchema } } }, async (req, reply) => {

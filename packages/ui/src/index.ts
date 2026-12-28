@@ -16,5 +16,6 @@ export * from './components/bar-chart';
 export * from './components/logo';
 export * from './components/voice';
 export * from './components/files';
+export { useChatScroll } from './lib/chat-scroll';
 export { createTheme, type ThemePref } from './lib/theme';
 export * from './lib/test-sign-in';

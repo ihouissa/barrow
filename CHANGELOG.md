@@ -12,3 +12,4 @@ The first public version.
 - Light and dark, sign-in with an authenticator app for managers, and made-up sample data to try everything.
 - Closing an issue: if the signal drops, press the button again. Photos that are already sent are not sent twice, and closing the sheet keeps what you entered.
 - Issues on the phone: a list longer than 50 says how many there are, and "Show more issues" opens the rest.
+- Chat, both apps: "Earlier messages" opens everything back to the start. The chat always opens at the newest message, and shows what you just sent.
