@@ -8,7 +8,7 @@ News tells everybody about something that is going to happen: a crane lift, a po
 
 1. On the console, open **News** and press **Send news**. On the phone, open **News** and press **Send**.
 2. Choose the kind, or start from a template.
-3. Write a headline, and what people need to know. If it has a time, fill it in: the news is then on the day sheet.
+3. Write a headline, and what people need to know. If it has a time, fill it in: the news is then on the day sheet. Another day than today needs a time. For a whole day, use the time it starts.
 4. For **Urgent** news, switch it on. It stands out, reaches people who chose fewer topics, and also goes by email.
 5. Press **Send news**.
 

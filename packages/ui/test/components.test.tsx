@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PRIORITIES, PRIORITY_LABELS } from '@barrow/shared';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  ALL_STATUSES, BarrowLogo, Button, Checkbox, ChoiceTile, ChoiceTiles, Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger, EmergencyCall, Field, FullScreen, FullScreenTitle, IconButton, Input, NewsCard,
+  ALL_STATUSES, BarrowLogo, Button, Checkbox, ChoiceTile, ChoiceTiles, DayInput, Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger, EmergencyCall, Field, FullScreen, FullScreenTitle, IconButton, Input, NewsCard,
   PriorityBadge, Sheet, SheetContent, SheetTitle, StatusChip, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, UiProvider, cn, useToast,
 } from '../src';
 import { Eye } from 'lucide-react';
@@ -173,6 +173,21 @@ describe('Overlays', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Fire' }));
     expect(await screen.findByText('Note saved')).toBeInTheDocument();
   });
+});
+
+it('DayInput leaves a half typed date alone, and always gives a day', () => {
+  const told = vi.fn();
+  function Page() { const [day, setDay] = useState('2026-12-30'); return <Field label="Day"><DayInput value={day} onValueChange={(d) => { told(d); setDay(d); }} /></Field>; }
+  render(<Page />);
+  const box = screen.getByLabelText('Day');
+  fireEvent.change(box, { target: { value: '' } }); // what a browser reports in the middle of typing
+  expect(box).toHaveValue('');
+  expect(told).not.toHaveBeenCalled();
+  fireEvent.change(box, { target: { value: '2027-01-02' } });
+  expect(told).toHaveBeenCalledExactlyOnceWith('2027-01-02');
+  fireEvent.change(box, { target: { value: '' } });
+  fireEvent.blur(box);
+  expect(box).toHaveValue('2027-01-02');
 });
 
 describe('FullScreen', () => {

@@ -1,5 +1,5 @@
 import { addDays, createNoteBody } from '@barrow/shared';
-import { ActionBar, Banner, Button, Input, Label, Switch, Textarea, useToast } from '@barrow/ui';
+import { ActionBar, Banner, Button, DayInput, Label, Switch, Textarea, useToast } from '@barrow/ui';
 import { CalendarDays } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -60,7 +60,7 @@ export function NewNote() {
         <Label htmlFor="day" className="flex items-center gap-2 text-md"><CalendarDays aria-hidden className="size-icon-md" />Day</Label>
         <div className="mt-2 flex gap-2">
           {[[today, 'Today'], [addDays(today, -1), 'Yesterday']].map(([d, label]) => <Button key={d} variant={(day ?? today) === d ? 'primary' : 'secondary'} aria-pressed={(day ?? today) === d} size="lg" className="px-4" onClick={() => setDay(d!)}>{label}</Button>)}
-          <Input id="day" size="lg" type="date" className="min-w-0 flex-1" value={day ?? today} onChange={(e) => e.target.value && setDay(e.target.value)} />
+          <DayInput id="day" size="lg" className="min-w-0 flex-1" value={day ?? today} onValueChange={setDay} />
         </div>
       </div>
       {can('note.crewOnly') ? <Switch label="Crew only" hint="Hide this from subcontractors." checked={crew} onCheckedChange={setCrew} /> : null}

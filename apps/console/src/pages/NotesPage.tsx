@@ -1,5 +1,5 @@
 import { allWords, clock, dayLabel, type Note } from '@barrow/shared';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, FileList, Input, OptionSelect, Switch, Textarea } from '@barrow/ui';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Badge, Button, Card, DayInput, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, FileList, Input, OptionSelect, Switch, Textarea } from '@barrow/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { EyeOff, PenLine, Trash2, TriangleAlert } from 'lucide-react';
 import * as React from 'react';
@@ -114,7 +114,7 @@ function WriteNote({ siteId, onClose }: { siteId: string; onClose: () => void })
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Site"><OptionSelect value={f.siteId} onValueChange={(id) => setF({ ...f, siteId: id, areaId: '' })} options={sites.filter((s) => s.status === 'active').map((s) => ({ value: s.id, label: s.name }))} /></Field>
           <Field label="Place"><OptionSelect value={f.areaId} allLabel="No place" onValueChange={(areaId) => setF({ ...f, areaId })} options={areas.map((a) => ({ value: a.id, label: a.name }))} /></Field>
-          <Field label="Day"><Input type="date" value={f.noteDate} onChange={(e) => e.target.value && setF({ ...f, noteDate: e.target.value })} /></Field>
+          <Field label="Day"><DayInput value={f.noteDate} onValueChange={(noteDate) => setF({ ...f, noteDate })} /></Field>
         </div>
         <Switch label="Crew only" hint="Hide this from subcontractors." checked={f.crew} onCheckedChange={(crew) => setF({ ...f, crew })} />
         <DialogFooter className="mt-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={!f.text.trim()} loading={save.isPending}>Save note</Button></DialogFooter>
