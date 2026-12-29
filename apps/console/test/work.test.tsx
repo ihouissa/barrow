@@ -1,7 +1,7 @@
 // The three things people do most in the console: turn a note into an issue, close an issue, send news.
 import { UiProvider } from '@barrow/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -62,6 +62,19 @@ describe('sending news', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Send news' }));
     await waitFor(() => expect(posted()).toHaveLength(1));
     expect(posted()[0]![1].body).toMatchObject({ siteId: 's1', title: 'Lift', urgent: false, happensAt: '2026-03-13T21:30:00.000Z', includeSubcontractors: true });
+  });
+  it('asks for a time when another day is chosen, so the day is not lost', async () => {
+    show(<Compose onClose={() => undefined} />);
+    await userEvent.type(screen.getByLabelText(/Headline/), 'Road closed');
+    await userEvent.type(screen.getByLabelText(/What do people need/), 'Use the north gate');
+    fireEvent.change(screen.getByLabelText('Day'), { target: { value: '2026-03-16' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Send news' }));
+    expect(screen.getByText(/Add a time, or people will not see the day/)).toBeInTheDocument();
+    expect(posted()).toEqual([]);
+    await userEvent.type(screen.getByLabelText(/^Time/), '07:00');
+    await userEvent.click(screen.getByRole('button', { name: 'Send news' }));
+    await waitFor(() => expect(posted()).toHaveLength(1));
+    expect(posted()[0]![1].body.happensAt).toBe('2026-03-15T18:00:00.000Z');
   });
   it('says so on the button when a manager must check it first', async () => {
     approval = 'requires_approval';

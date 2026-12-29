@@ -41,6 +41,15 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
   return <input dir="auto" ref={ref} type={type} className={cn(inputVariants({ size }), className)} {...props} />;
 });
 
+/**
+ * A day that always has a value. While somebody types a date the browser reports it as empty in between.
+ * Putting the old value back at that moment mixes up the keys, so the field keeps what is typed until it loses focus.
+ */
+export function DayInput({ value, onValueChange, onBlur, ...props }: Omit<InputProps, 'type' | 'value' | 'onChange'> & { value: string; onValueChange: (day: string) => void }) {
+  const [typed, setTyped] = React.useState<string | null>(null);
+  return <Input {...props} type="date" value={typed ?? value} onChange={(e) => { setTyped(e.target.value); if (e.target.value) onValueChange(e.target.value); }} onBlur={(e) => { setTyped(null); onBlur?.(e); }} />;
+}
+
 export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(
   { className, rows = 4, ...props },
   ref,

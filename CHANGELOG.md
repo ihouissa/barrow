@@ -13,3 +13,4 @@ The first public version.
 - Closing an issue: if the signal drops, press the button again. Photos that are already sent are not sent twice, and closing the sheet keeps what you entered.
 - Issues on the phone: a list longer than 50 says how many there are, and "Show more issues" opens the rest.
 - Chat, both apps: "Earlier messages" opens everything back to the start. The chat always opens at the newest message, and shows what you just sent.
+- The day of news and notes, both apps: a date typed with the keyboard is now the date that is saved. News for another day without a time asks for the time, and no longer loses the day.
