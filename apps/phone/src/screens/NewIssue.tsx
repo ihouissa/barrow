@@ -1,5 +1,5 @@
 import { ISSUE_KINDS, ISSUE_KIND_LABELS, createIssueBody, type Priority } from '@barrow/shared';
-import { ActionBar, Banner, Button, ChoiceTile, ChoiceTiles, EmergencyCall, Field, Textarea, useToast } from '@barrow/ui';
+import { ActionBar, Banner, Button, ChoiceTile, ChoiceTiles, EmergencyCall, Field, Textarea, useFormErrors, useToast } from '@barrow/ui';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { AreaPicker, Back, PinButton, Title, type Pin } from '../components/bits';
@@ -30,26 +30,27 @@ export function NewIssue() {
   const [pin, setPin] = useState<Pin | null>(null);
   const [tried, setTried] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { form, showError } = useFormErrors();
   const meta = useRef({ idempotencyKey: crypto.randomUUID(), clientCreatedAt: new Date().toISOString() });
 
   const said = !!text.trim() || !!voice;
   const save = async () => {
     setTried(true);
-    if (!kind || !said) return;
+    if (!kind || !said) return showError();
     const body = createIssueBody.parse({ ...meta.current, siteId: site.id, areaId: areaId || null, kind, priority, text, hasVoice: !!voice, lat: pin?.lat ?? null, lng: pin?.lng ?? null });
     const r = await send({ kind: 'issue', body }, await photos.read(), voice ?? undefined);
     if (voice) await dropDraft(voice.clientRecordingId);
-    if (r.state === 'failed') return setError(r.error);
+    if (r.state === 'failed') { setError(r.error); return showError(); }
     toast(r.state === 'sent' ? { title: 'Reported. The supervisor has it.', tone: 'success' } : { title: 'Saved on this phone', description: 'It goes out when the signal is back.', tone: 'warning' });
     nav('/issues', { replace: true });
   };
   return (
-    <form noValidate className="flex flex-1 flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+    <form ref={form} noValidate className="flex flex-1 flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void save(); }}>
       <div><Back to="/issues">Issues</Back><Title>What is wrong?</Title></div>
       <EmergencyCall number={emergencyNumber} />
       <div>
-        <ChoiceTiles aria-label="What is it?" value={kind} onValueChange={(v) => v && setKind(v)}>{ISSUE_KINDS.map((k) => <ChoiceTile key={k} value={k} icon={ISSUE_ICONS[k]} label={ISSUE_KIND_LABELS[k]} />)}</ChoiceTiles>
-        {tried && !kind ? <p role="alert" className="mt-2 font-medium text-danger-tint-fg">Choose what it is.</p> : null}
+        <ChoiceTiles aria-label="What is it?" aria-invalid={tried && !kind ? true : undefined} aria-describedby={tried && !kind ? 'kind-error' : undefined} value={kind} onValueChange={(v) => v && setKind(v)}>{ISSUE_KINDS.map((k) => <ChoiceTile key={k} value={k} icon={ISSUE_ICONS[k]} label={ISSUE_KIND_LABELS[k]} />)}</ChoiceTiles>
+        {tried && !kind ? <p id="kind-error" role="alert" className="mt-2 font-medium text-danger-tint-fg">Choose what it is.</p> : null}
       </div>
       <div className="flex flex-col gap-3">
         <VoiceField value={voice} onChange={setVoice} label="Say what you saw" />
@@ -59,7 +60,7 @@ export function NewIssue() {
       <PriorityPicker value={priority} onChange={setPriority} />
       <AreaPicker site={site} value={areaId} onChange={setArea} />
       <PinButton value={pin} onChange={setPin} />
-      {error ? <Banner tone="danger">{error}</Banner> : null}
+      {error ? <Banner tone="danger" data-form-error>{error}</Banner> : null}
       <ActionBar><Button type="submit" size="tap" block className="text-lg" loading={busy} loadingLabel="Sending">{online ? 'Report it' : 'Save on this phone'}</Button></ActionBar>
     </form>
   );

@@ -1,5 +1,5 @@
 import { NEWS_KINDS, NEWS_KIND_LABELS, onSite, type NewsKind } from '@barrow/shared';
-import { ActionBar, Banner, Button, ChoiceTile, ChoiceTiles, DayInput, Field, Input, OptionSelect, Switch, Textarea } from '@barrow/ui';
+import { ActionBar, Banner, Button, ChoiceTile, ChoiceTiles, DayInput, Field, Input, OptionSelect, Switch, Textarea, useFormErrors } from '@barrow/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
@@ -19,6 +19,7 @@ export function NewNews() {
   const policy = useQuery({ queryKey: ['news-policy', site.companyId], queryFn: api.newsPolicy, enabled: allowed });
   const [f, setF] = useState({ template: '', kind: 'general' as NewsKind, title: '', body: '', urgent: false, day: '', time: '', subs: true });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
+  const { form, showError } = useFormErrors();
   const [tried, setTried] = useState(false);
   // News keeps one moment, not a day by itself. Without a time the chosen day would be lost.
   const needsTime = !!f.day && f.day !== today && !f.time;
@@ -27,7 +28,7 @@ export function NewNews() {
     { done: waits ? 'Waiting for the site manager' : 'News sent', refresh: ['news', 'news-stats'], then: () => nav('/news', { replace: true }) });
   if (!allowed) return <Navigate to="/news" replace />;
   return (
-    <form noValidate className="flex flex-1 flex-col gap-4" onSubmit={(e) => { e.preventDefault(); setTried(true); if (f.title.trim() && f.body.trim() && !needsTime) send.mutate(); }}>
+    <form ref={form} noValidate className="flex flex-1 flex-col gap-4" onSubmit={(e) => { e.preventDefault(); setTried(true); if (f.title.trim() && f.body.trim() && !needsTime) send.mutate(); else showError(); }}>
       <div><Back to="/news">Site news</Back><Title>Send news</Title></div>
       {templates.data?.length ? <Field label="Start from"><OptionSelect size="lg" value={f.template} allLabel="Empty page" onValueChange={(id) => { const t = templates.data.find((x) => x.id === id); setF((x) => ({ ...x, template: id, ...(t ? { kind: t.kind, title: t.title, body: t.body, urgent: t.urgent } : {}) })); }} options={templates.data.map((t) => ({ value: t.id, label: t.name }))} /></Field> : null}
       <ChoiceTiles aria-label="What is it about?" value={f.kind} onValueChange={(v) => v && set('kind', v as NewsKind)}>{NEWS_KINDS.map((k) => <ChoiceTile key={k} value={k} icon={NEWS_ICONS[k]} label={NEWS_KIND_LABELS[k]} />)}</ChoiceTiles>

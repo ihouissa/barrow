@@ -1,5 +1,5 @@
 import { NEWS_KIND_LABELS, onSite, timeAgo, whenLabel, type NewsKind, type NewsStats, type NewsTemplate, type Role } from '@barrow/shared';
-import { Badge, Banner, Button, Card, DayInput, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, Input, OptionSelect, StatusChip, Switch, Textarea } from '@barrow/ui';
+import { Badge, Banner, Button, Card, DayInput, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, Input, OptionSelect, StatusChip, Switch, Textarea, useFormErrors } from '@barrow/ui';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarClock, Check, OctagonAlert, Send, X } from 'lucide-react';
 import * as React from 'react';
@@ -82,6 +82,7 @@ export function Compose({ onClose }: { onClose: () => void }) {
   const waits = policy.data?.newsApproval === 'requires_approval';
   const [f, setF] = React.useState({ template: '', site: siteId ?? (can('manager') ? '' : (sites[0]?.id ?? '')), kind: 'general' as NewsKind, title: '', body: '', urgent: false, day: today, time: '', subs: true });
   const set = <K extends keyof typeof f>(k: K) => (v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
+  const { form, showError } = useFormErrors();
   const [tried, setTried] = React.useState(false);
   // News keeps one moment, not a day by itself. Without a time the chosen day would be lost.
   const needsTime = f.day !== today && !f.time;
@@ -89,7 +90,7 @@ export function Compose({ onClose }: { onClose: () => void }) {
   const pick = (id: string) => { const t = templates.data?.find((x) => x.id === id); setF((x) => ({ ...x, template: id, ...(t ? { kind: t.kind, title: t.title, body: t.body, urgent: t.urgent } : {}) })); };
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent className="max-w-xl">
-      <form noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); setTried(true); if (f.title.trim() && f.body.trim() && !needsTime) send.mutate(); }}>
+      <form ref={form} noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); setTried(true); if (f.title.trim() && f.body.trim() && !needsTime) send.mutate(); else showError(); }}>
         <DialogHeader className="mb-0"><DialogTitle>Send news</DialogTitle><DialogDescription>It reaches phones at once. Each person presses a button when they have read it.</DialogDescription></DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Site"><OptionSelect value={f.site} allLabel="All sites" onValueChange={set('site')} options={sites.filter((s) => s.status === 'active').map((s) => ({ value: s.id, label: s.name }))} /></Field>

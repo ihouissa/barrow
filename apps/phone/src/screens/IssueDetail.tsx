@@ -1,5 +1,5 @@
 import { ISSUE_KIND_LABELS, OUTCOMES, OUTCOME_LABELS, atLeast, whenLabel, type IssueDetail as Detail, type Outcome } from '@barrow/shared';
-import { Badge, Button, Card, EmptyState, Field, FileList, Input, OptionSelect, PriorityBadge, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, StatusChip, Textarea, Timeline, TimelineItem, ToggleGroup, ToggleGroupItem } from '@barrow/ui';
+import { Badge, Button, Card, EmptyState, Field, FileList, Input, OptionSelect, PriorityBadge, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, StatusChip, Textarea, Timeline, TimelineItem, ToggleGroup, ToggleGroupItem, useFormErrors } from '@barrow/ui';
 import { useQuery } from '@tanstack/react-query';
 import { CircleCheck, Hammer, MessageSquare, Phone, Send, Share2, StickyNote, TriangleAlert, UserRound } from 'lucide-react';
 import { useState } from 'react';
@@ -116,6 +116,7 @@ function useFix() {
 }
 
 function Close({ id, fix: { outcome, setOutcome, note, setNote, voice, setVoice, photos }, onDone }: { id: string; fix: ReturnType<typeof useFix>; onDone: () => void }) {
+  const { form, showError } = useFormErrors();
   const [tried, setTried] = useState(false);
   const said = !!note.trim() || !!voice;
   const save = useSave(async () => {
@@ -124,7 +125,7 @@ function Close({ id, fix: { outcome, setOutcome, note, setNote, voice, setVoice,
     return api.closeIssue(id, { outcome, doneNote: note });
   }, { done: 'Done. Nice work.', refresh: ['issue', 'issues'], then: () => { if (voice) void dropDraft(voice.clientRecordingId); onDone(); } });
   return (
-    <form noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); setTried(true); if (said) save.mutate(); }}>
+    <form ref={form} noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); setTried(true); if (said) save.mutate(); else showError(); }}>
       <SheetHeader className="mb-0"><SheetTitle>What was done?</SheetTitle><SheetDescription>The person who reported it sees this.</SheetDescription></SheetHeader>
       <ToggleGroup type="single" aria-label="Result" value={outcome} onValueChange={(v) => v && setOutcome(v as Outcome)}>{OUTCOMES.map((o) => <ToggleGroupItem key={o} value={o} className="h-control-lg">{OUTCOME_LABELS[o]}</ToggleGroupItem>)}</ToggleGroup>
       <VoiceField value={voice} onChange={setVoice} label="Say what was done" />

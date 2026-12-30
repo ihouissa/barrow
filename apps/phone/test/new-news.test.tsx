@@ -23,6 +23,7 @@ it('asks for a time when another day is chosen, so the day is not lost', async (
   fireEvent.change(screen.getByLabelText('Day'), { target: { value: '2026-03-16' } });
   await send();
   expect(screen.getByText(/Add a time, or people will not see the day/)).toBeInTheDocument();
+  expect(screen.getByLabelText(/^Time/)).toHaveFocus();
   expect(sendNews).not.toHaveBeenCalled();
   fireEvent.change(screen.getByLabelText(/^Time/), { target: { value: '07:00' } });
   await send();

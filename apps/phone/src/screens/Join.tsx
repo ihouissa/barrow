@@ -1,5 +1,5 @@
 import { joinRequestBody } from '@barrow/shared';
-import { Banner, BarrowLogo, Button, Card, Field, Input, OptionSelect, PhoneHeader, PhoneShell } from '@barrow/ui';
+import { Banner, BarrowLogo, Button, Card, Field, Input, OptionSelect, PhoneHeader, PhoneShell, useFormErrors } from '@barrow/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Clock } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -16,12 +16,13 @@ export function Join({ first }: { first?: boolean }) {
   const nav = useNavigate();
   const sites = useQuery({ queryKey: ['public-sites'], queryFn: api.publicSites });
   const [form, setForm] = useState<JoinForm>({ siteId: '', fullName: me?.user.displayName ?? '', employer: '', trade: '', phone: '' });
+  const { form: formRef, showError } = useFormErrors();
   // Errors follow the fields, but only after the first try, so nobody sees red while still typing.
   const [tried, setTried] = useState(false);
   const errors = tried ? validateJoin(form) : {};
   const set = (k: keyof JoinForm) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
   const join = useMutation({ mutationFn: () => api.join(joinRequestBody.parse(form)), onSuccess: async () => { setForm((f) => ({ ...f, siteId: '' })); setTried(false); await refresh(); if (!first) nav('/me'); } });
-  const submit = (e: FormEvent) => { e.preventDefault(); setTried(true); if (!Object.keys(validateJoin(form)).length) join.mutate(); };
+  const submit = (e: FormEvent) => { e.preventDefault(); setTried(true); if (!Object.keys(validateJoin(form)).length) join.mutate(); else showError(); };
 
   const waiting = me?.requests.filter((r) => r.status === 'pending') ?? [];
   const no = me?.requests.filter((r) => r.status === 'rejected') ?? [];
@@ -38,7 +39,7 @@ export function Join({ first }: { first?: boolean }) {
         ))}
         <div><h1 className="text-2xl leading-tight font-semibold">{waiting.length ? 'Join another site' : 'Which site are you on?'}</h1><p className="mt-1 text-fg-secondary">The site manager checks your details and lets you in.</p></div>
         {no.map((r) => <Banner key={r.siteId} tone="warning" title={`${r.siteName} said no`}>Talk to the site manager, then ask again.</Banner>)}
-        <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+        <form ref={formRef} noValidate onSubmit={submit} className="flex flex-col gap-4">
           <Field label="Site" error={errors.siteId}><OptionSelect size="lg" value={form.siteId} onValueChange={set('siteId')} placeholder={sites.isPending ? 'Loading' : 'Choose your site'} options={(sites.data ?? []).filter((s) => !taken.has(s.siteId)).map((s) => ({ value: s.siteId, label: `${s.siteName}, ${s.companyName}` }))} /></Field>
           {text('fullName', 'Your name', { auto: 'name' })}
           {text('employer', 'Who do you work for?', { auto: 'organization' })}

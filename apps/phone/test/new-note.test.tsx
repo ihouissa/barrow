@@ -35,9 +35,10 @@ describe('adding a note', () => {
     expect(send.mock.calls[0]![1]).toHaveLength(1);
   });
   it('an empty note is not sent, and a refused one stays on screen', async () => {
+    const intoView = vi.spyOn(Element.prototype, 'scrollIntoView');
     show();
     await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
-    expect(screen.getByText('Say or write something, or add a photo.')).toBeInTheDocument();
+    expect(intoView.mock.contexts).toEqual([screen.getByText('Say or write something, or add a photo.').closest('[role=alert]')]);
     expect(send).not.toHaveBeenCalled();
     send.mockResolvedValue({ state: 'failed', error: 'Something is not right.' });
     await userEvent.type(screen.getByLabelText('Your note'), 'keep these words');

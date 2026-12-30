@@ -17,5 +17,6 @@ export * from './components/logo';
 export * from './components/voice';
 export * from './components/files';
 export { useChatScroll } from './lib/chat-scroll';
+export { useFormErrors } from './lib/form-errors';
 export { createTheme, type ThemePref } from './lib/theme';
 export * from './lib/test-sign-in';
