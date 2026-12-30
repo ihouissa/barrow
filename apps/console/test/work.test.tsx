@@ -46,6 +46,7 @@ it('an issue cannot be closed without words', async () => {
   show(<CloseIssue id="i1" onClose={done} />);
   await userEvent.click(screen.getByRole('button', { name: 'Close the issue' }));
   expect(screen.getByText('Write what was done.')).toBeInTheDocument();
+  expect(screen.getByLabelText(/In a few words/)).toHaveFocus();
   expect(posted()).toEqual([]);
   await userEvent.type(screen.getByLabelText(/In a few words/), 'Rail is back');
   await userEvent.click(screen.getByRole('button', { name: 'Close the issue' }));
@@ -70,6 +71,7 @@ describe('sending news', () => {
     fireEvent.change(screen.getByLabelText('Day'), { target: { value: '2026-03-16' } });
     await userEvent.click(screen.getByRole('button', { name: 'Send news' }));
     expect(screen.getByText(/Add a time, or people will not see the day/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Time/)).toHaveFocus();
     expect(posted()).toEqual([]);
     await userEvent.type(screen.getByLabelText(/^Time/), '07:00');
     await userEvent.click(screen.getByRole('button', { name: 'Send news' }));

@@ -1,7 +1,7 @@
 import { ISSUE_KIND_LABELS, OUTCOMES, OUTCOME_LABELS, allWords, timeAgo, whenLabel, type Issue, type IssueDetail, type Outcome } from '@barrow/shared';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-  Field, FileList, Input, OptionSelect, PriorityBadge, Sheet, SheetContent, SheetDescription, SheetTitle, StatusChip, Textarea, Timeline, TimelineItem, ToggleGroup, ToggleGroupItem,
+  Field, FileList, Input, OptionSelect, PriorityBadge, Sheet, SheetContent, SheetDescription, SheetTitle, StatusChip, Textarea, Timeline, TimelineItem, ToggleGroup, ToggleGroupItem, useFormErrors,
 } from '@barrow/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CircleCheck, Hammer, MessageSquare, Phone, Share2, StickyNote, Trash2, TriangleAlert, UserRound } from 'lucide-react';
@@ -121,11 +121,12 @@ function Body({ i, onGone }: { i: IssueDetail; onGone: () => void }) {
 export function CloseIssue({ id, onClose }: { id: string; onClose: () => void }) {
   const [outcome, setOutcome] = React.useState('fixed');
   const [doneNote, setNote] = React.useState('');
+  const { form, showError } = useFormErrors();
   const [tried, setTried] = React.useState(false);
   const save = useAction(() => api(`/v1/issues/${id}/close`, { method: 'POST', body: { outcome, doneNote } }), { done: 'Issue closed', refresh: ['issue', 'issues'], then: onClose });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent>
-      <form noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); setTried(true); if (doneNote.trim()) save.mutate(); }}>
+      <form ref={form} noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); setTried(true); if (doneNote.trim()) save.mutate(); else showError(); }}>
         <DialogHeader className="mb-0"><DialogTitle>What was done?</DialogTitle><DialogDescription>The person who reported it sees this.</DialogDescription></DialogHeader>
         <Field label="Result"><OptionSelect value={outcome} onValueChange={setOutcome} options={OUTCOMES.map((o) => ({ value: o, label: OUTCOME_LABELS[o] }))} /></Field>
         <Field label="In a few words" required error={tried && !doneNote.trim() ? 'Write what was done.' : undefined}><Textarea rows={3} maxLength={1000} value={doneNote} onChange={(e) => setNote(e.target.value)} /></Field>

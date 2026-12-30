@@ -1,5 +1,5 @@
 import { addDays, createNoteBody } from '@barrow/shared';
-import { ActionBar, Banner, Button, DayInput, Label, Switch, Textarea, useToast } from '@barrow/ui';
+import { ActionBar, Banner, Button, DayInput, Label, Switch, Textarea, useFormErrors, useToast } from '@barrow/ui';
 import { CalendarDays } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
@@ -32,17 +32,18 @@ export function NewNote() {
   const [crew, setCrew] = useState(false);
   const [pin, setPin] = useState<Pin | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { form, showError } = useFormErrors();
   const box = useRef<HTMLTextAreaElement>(null);
   const meta = useRef({ idempotencyKey: crypto.randomUUID(), clientCreatedAt: new Date().toISOString() });
   useEffect(() => { if (!photoFirst) box.current?.focus(); }, [photoFirst]);
   const ready = !!text.trim() || photos.photos.length > 0 || !!voice;
 
   const save = async () => {
-    if (!ready) return setError('Say or write something, or add a photo.');
+    if (!ready) { setError('Say or write something, or add a photo.'); return showError(); }
     const body = createNoteBody.parse({ ...meta.current, siteId: site.id, areaId: areaId || null, noteDate: day ?? today, text, hasPhotos: photos.photos.length > 0, hasVoice: !!voice, visibility: crew ? 'crew' : 'site', lat: pin?.lat ?? null, lng: pin?.lng ?? null });
     const r = await send({ kind: 'note', body }, await photos.read(), voice ?? undefined);
     if (voice) await dropDraft(voice.clientRecordingId);
-    if (r.state === 'failed') return setError(r.error);
+    if (r.state === 'failed') { setError(r.error); return showError(); }
     if (r.state === 'sent' && r.photosRefused) toast({ title: 'Note saved, but a photo was refused', description: 'You can add another one to the note.', tone: 'warning' });
     if (r.state === 'waiting') toast({ title: 'Saved on this phone', description: 'It goes out when the signal is back.', tone: 'warning' });
     // Home says "Note saved" and offers to add photos, videos and files.
@@ -52,7 +53,7 @@ export function NewNote() {
   const words = <Textarea ref={box} aria-label="Your note" rows={5} maxLength={4000} value={text} placeholder="What was done? What changed?" onChange={(e) => { setText(e.target.value); setError(null); }} className="px-4 py-3 text-lg" />;
   const say = <VoiceField value={voice} onChange={(v) => { setVoice(v); setError(null); }} label={photoFirst ? 'Say what it is' : 'Say it'} quiet={!photoFirst} />;
   return (
-    <form className="flex flex-1 flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+    <form ref={form} className="flex flex-1 flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void save(); }}>
       <div><Back to="/">Notes</Back><Title>New note</Title></div>
       {photoFirst ? <><PhotoPicker value={photos} />{say}{words}</> : <>{words}<PhotoPicker value={photos} />{say}</>}
       <AreaPicker site={site} value={areaId} onChange={setArea} />
@@ -65,7 +66,7 @@ export function NewNote() {
       </div>
       {can('note.crewOnly') ? <Switch label="Crew only" hint="Hide this from subcontractors." checked={crew} onCheckedChange={setCrew} /> : null}
       <PinButton value={pin} onChange={setPin} />
-      {error ? <Banner tone="danger">{error}</Banner> : null}
+      {error ? <Banner tone="danger" data-form-error>{error}</Banner> : null}
       <ActionBar>
         <Button type="submit" size="tap" block className="text-lg" loading={busy} loadingLabel="Saving">{online ? 'Save note' : 'Save on this phone'}</Button>
       </ActionBar>

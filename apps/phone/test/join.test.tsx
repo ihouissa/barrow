@@ -22,6 +22,7 @@ describe('asking to join a site', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ask to join' }));
     for (const e of ['Choose your site.', 'Write your full name.', 'Write who you work for.', 'Write your trade or job.', 'Write a phone number.']) expect(screen.getByText(e)).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Site' })).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('combobox', { name: 'Site' })).toHaveFocus();
     await userEvent.type(screen.getByLabelText('Your trade or job'), 'Painter');
     expect(screen.queryByText('Write your trade or job.')).toBeNull();
     expect(join).not.toHaveBeenCalled();
