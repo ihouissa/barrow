@@ -27,6 +27,8 @@ const OpenContext = React.createContext(false);
 const useIsOpen = () => React.useContext(OpenContext);
 
 const overlayClass = 'fixed inset-0 z-overlay bg-scrim';
+/** A question can stand on top of an open dialog, so its shade covers that dialog too. */
+const questionOverlayClass = 'fixed inset-0 z-modal bg-scrim';
 const panelBase = 'pointer-events-auto relative w-full bg-surface-overlay text-fg shadow-lg outline-none';
 
 /* ---------- Dialog ---------- */
@@ -36,13 +38,50 @@ export interface DialogProps {
   onOpenChange?: (open: boolean) => void;
   children: React.ReactNode;
 }
+/** The `Unsaved` marks inside this dialog that are on now, and the field where the person wrote last. */
+interface Writing { marks: Set<string>; field: HTMLElement | null }
+const WritingContext = React.createContext<Writing | null>(null);
+
+/**
+ * Put this inside a Dialog or Sheet where people write. While `when` is true, every way out (Escape, the X, a click outside, a DialogClose)
+ * asks first, so one wrong click does not lose the words. Closing it from code, after a save, does not ask. Outside a dialog it does nothing.
+ */
+export function Unsaved({ when }: { when: boolean }) {
+  const writing = React.useContext(WritingContext);
+  const id = React.useId();
+  React.useEffect(() => {
+    if (!writing || !when) return;
+    // A click outside takes the focus away before the dialog hears of it, so remember the field now.
+    const remember = () => { const on = document.activeElement; if (on instanceof HTMLElement && on.matches('input, textarea')) writing.field = on; };
+    remember();
+    document.addEventListener('focusin', remember);
+    writing.marks.add(id);
+    return () => { document.removeEventListener('focusin', remember); writing.marks.delete(id); };
+  }, [writing, when, id]);
+  return null;
+}
+
 export function Dialog({ open: openProp, defaultOpen = false, onOpenChange, children }: DialogProps) {
   const [open, setOpen] = useOpenState(openProp, defaultOpen, onOpenChange);
+  const [writing] = React.useState<Writing>(() => ({ marks: new Set(), field: null }));
+  const [asking, setAsking] = React.useState(false);
+  // A save that ends while the question is open closes both. The next time, start without the question.
+  React.useEffect(() => { if (!open) setAsking(false); }, [open]);
+  const change = (next: boolean) => (!next && writing.marks.size ? setAsking(true) : setOpen(next));
   return (
     <OpenContext.Provider value={open}>
-      <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-        {children}
-      </DialogPrimitive.Root>
+      <WritingContext.Provider value={writing}>
+        <DialogPrimitive.Root open={open} onOpenChange={change}>
+          {children}
+        </DialogPrimitive.Root>
+      </WritingContext.Provider>
+      <AlertDialog open={open && asking} onOpenChange={setAsking}>
+        {/* There is no trigger to go back to, so go back to where the person was writing. */}
+        <AlertDialogContent onCloseAutoFocus={(e) => { e.preventDefault(); writing.field?.focus(); }}>
+          <AlertDialogHeader><AlertDialogTitle>Throw away what you wrote?</AlertDialogTitle><AlertDialogDescription>It is not saved yet.</AlertDialogDescription></AlertDialogHeader>
+          <AlertDialogFooter><AlertDialogCancel>Keep writing</AlertDialogCancel><AlertDialogAction variant="danger" onClick={() => setOpen(false)}>Throw away</AlertDialogAction></AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </OpenContext.Provider>
   );
 }
@@ -121,7 +160,7 @@ export function AlertDialogContent({ className, children, ...props }: React.Comp
       {open ? (
         <AlertDialogPrimitive.Portal forceMount>
           <AlertDialogPrimitive.Overlay forceMount asChild>
-            <motion.div className={overlayClass} variants={fade} initial="hidden" animate="visible" exit="exit" />
+            <motion.div className={questionOverlayClass} variants={fade} initial="hidden" animate="visible" exit="exit" />
           </AlertDialogPrimitive.Overlay>
           <div className="pointer-events-none fixed inset-0 z-modal grid place-items-center p-4">
             <AlertDialogPrimitive.Content forceMount asChild {...props}>

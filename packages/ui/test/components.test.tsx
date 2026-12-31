@@ -6,8 +6,8 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
-  ALL_STATUSES, BarrowLogo, Button, Checkbox, ChoiceTile, ChoiceTiles, DayInput, Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger, EmergencyCall, Field, FullScreen, FullScreenTitle, IconButton, Input, NewsCard,
-  PriorityBadge, Sheet, SheetContent, SheetTitle, StatusChip, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, UiProvider, cn, useToast,
+  ALL_STATUSES, BarrowLogo, Button, Checkbox, ChoiceTile, ChoiceTiles, DayInput, Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger, EmergencyCall, Field, FullScreen, FullScreenTitle, IconButton, Input, NewsCard,
+  PriorityBadge, Sheet, SheetContent, SheetTitle, StatusChip, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, UiProvider, Unsaved, cn, useToast,
 } from '../src';
 import { Eye } from 'lucide-react';
 
@@ -163,6 +163,63 @@ describe('Overlays', () => {
     expect(await screen.findByRole('dialog', { name: 'Assign' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+  describe('a dialog where somebody writes', () => {
+    function Write() {
+      const [open, setOpen] = useState(false);
+      const [text, setText] = useState('');
+      return (
+        <UiProvider>
+          <Button onClick={() => setOpen(true)}>Open</Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent><Unsaved when={!!text} /><DialogTitle>New note</DialogTitle><DialogDescription>For the site</DialogDescription><Textarea aria-label="Words" value={text} onChange={(e) => setText(e.target.value)} /><DialogClose asChild><Button>Cancel</Button></DialogClose><Button onClick={() => setOpen(false)}>Save</Button></DialogContent>
+          </Dialog>
+        </UiProvider>
+      );
+    }
+    const start = async (words: string) => {
+      render(<Write />);
+      await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+      await userEvent.click(await screen.findByLabelText('Words'));
+      if (words) await userEvent.keyboard(words);
+    };
+    const outside = () => userEvent.click(document.querySelector('.bg-scrim')!);
+    const gone = () => waitFor(() => expect(screen.queryByLabelText('Words')).toBeNull());
+    it.each([
+      ['a click outside', outside],
+      ['Escape', () => userEvent.keyboard('{Escape}')],
+      ['the X', () => userEvent.click(screen.getByRole('button', { name: 'Close' }))],
+      ['Cancel', () => userEvent.click(screen.getByRole('button', { name: 'Cancel' }))],
+    ])('asks before %s throws the words away', async (_way, leave) => {
+      await start('Rail is off');
+      await leave();
+      await userEvent.click(await screen.findByRole('button', { name: 'Keep writing' }));
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+      expect(screen.getByLabelText('Words')).toHaveValue('Rail is off');
+      await leave();
+      await userEvent.click(await screen.findByRole('button', { name: 'Throw away' }));
+      await gone();
+    });
+    it.each([['a click outside', outside], ['Escape', () => userEvent.keyboard('{Escape}')]])('after %s, goes back to the place where the person was writing', async (_way, leave) => {
+      await start('Rail');
+      await leave();
+      await userEvent.click(await screen.findByRole('button', { name: 'Keep writing' }));
+      await waitFor(() => expect(screen.getByLabelText('Words')).toHaveFocus());
+      await userEvent.keyboard(' is off');
+      expect(screen.getByLabelText('Words')).toHaveValue('Rail is off');
+    });
+    it('does not ask when nothing was written', async () => {
+      await start('');
+      await outside();
+      await gone();
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+    });
+    it('does not ask after a save', async () => {
+      await start('Rail is off');
+      await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+      await gone();
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+    });
   });
   it('useToast shows a toast', async () => {
     function T() {

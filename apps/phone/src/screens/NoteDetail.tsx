@@ -1,7 +1,7 @@
 import { ISSUE_KINDS, ISSUE_KIND_LABELS, PRIORITIES, PRIORITY_LABELS, atLeast, can, dayLabel, type Note, type Priority } from '@barrow/shared';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Badge, Button, ChoiceTile, ChoiceTiles, EmptyState, Field, OptionSelect,
-  FileList, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Textarea, ToggleGroup, ToggleGroupItem,
+  FileList, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Textarea, ToggleGroup, ToggleGroupItem, Unsaved,
 } from '@barrow/ui';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, EyeOff, FileOutput, PenLine, StickyNote, Trash2, TriangleAlert } from 'lucide-react';
@@ -118,6 +118,7 @@ function Edit({ n, onDone }: { n: Note; onDone: () => void }) {
   const save = useSave(() => api.editNote(n.id, { text, areaId: area || null }), { done: 'Note changed', refresh: ['notes', 'note'], then: onDone });
   return (
     <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+      <Unsaved when={text !== n.text} />
       <SheetHeader className="mb-0"><SheetTitle>Edit note</SheetTitle><SheetDescription>People see that it was edited.</SheetDescription></SheetHeader>
       <Textarea aria-label="Your note" rows={5} maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />
       <Field label="Where?"><OptionSelect size="lg" value={area} onValueChange={setArea} allLabel="No place" options={site.areas.map((a) => ({ value: a.id, label: a.name }))} /></Field>

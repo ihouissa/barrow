@@ -1,5 +1,5 @@
 import { allWords, clock, dayLabel, type Note } from '@barrow/shared';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Badge, Button, Card, DayInput, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, FileList, Input, OptionSelect, Switch, Textarea } from '@barrow/ui';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Badge, Button, Card, DayInput, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, FileList, Input, OptionSelect, Switch, Textarea, Unsaved } from '@barrow/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { EyeOff, PenLine, Trash2, TriangleAlert } from 'lucide-react';
 import * as React from 'react';
@@ -108,6 +108,7 @@ function WriteNote({ siteId, onClose }: { siteId: string; onClose: () => void })
   const save = useAction(() => api('/v1/notes', { method: 'POST', body: { idempotencyKey: key.current, clientCreatedAt: new Date().toISOString(), siteId: f.siteId, areaId: f.areaId || null, text: f.text, noteDate: f.noteDate, visibility: f.crew ? 'crew' : 'site' } }), { done: 'Note saved', refresh: ['notes'], then: onClose });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent>
+      <Unsaved when={!!f.text.trim()} />
       <form onSubmit={(e) => { e.preventDefault(); if (f.text.trim()) save.mutate(); }} className="flex flex-col gap-4">
         <DialogHeader className="mb-0"><DialogTitle>New note</DialogTitle><DialogDescription>To speak a note or add photos, use the phone app.</DialogDescription></DialogHeader>
         <Field label="Your note" required><Textarea autoFocus rows={5} maxLength={4000} value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} /></Field>
@@ -117,7 +118,7 @@ function WriteNote({ siteId, onClose }: { siteId: string; onClose: () => void })
           <Field label="Day"><DayInput value={f.noteDate} onValueChange={(noteDate) => setF({ ...f, noteDate })} /></Field>
         </div>
         <Switch label="Crew only" hint="Hide this from subcontractors." checked={f.crew} onCheckedChange={(crew) => setF({ ...f, crew })} />
-        <DialogFooter className="mt-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={!f.text.trim()} loading={save.isPending}>Save note</Button></DialogFooter>
+        <DialogFooter className="mt-2"><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><Button type="submit" disabled={!f.text.trim()} loading={save.isPending}>Save note</Button></DialogFooter>
       </form>
     </DialogContent></Dialog>
   );

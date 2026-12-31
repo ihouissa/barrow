@@ -1,7 +1,7 @@
 import { AUDIT_ACTIONS, AUDIT_EVENTS, NEWS_KIND_LABELS, ROLE_LABELS, SITE_STATUSES, dateTime, type AuditAction, type ChatRoom, type NewsKind, type NewsTemplate, type Role, type Settings, type Site } from '@barrow/shared';
 import {
-  Badge, Banner, Button, Card, Checkbox, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, IconButton, Input, OptionSelect, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea,
+  Badge, Banner, Button, Card, Checkbox, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, IconButton, Input, OptionSelect, Switch, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Unsaved,
 } from '@barrow/ui';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Link2, PenLine, Plus, Trash2, X } from 'lucide-react';
@@ -54,11 +54,11 @@ function SiteDialog({ s, onClose }: { s: Site | null; onClose: () => void }) {
   const [f, setF] = React.useState({ name: s?.name ?? '', address: s?.address ?? '', status: s?.status ?? 'active' });
   const save = useAction(() => api(s ? `/v1/sites/${s.id}` : '/v1/sites', { method: s ? 'PUT' : 'POST', body: { ...f, lat: s?.lat ?? null, lng: s?.lng ?? null } }), { done: 'Site saved', refresh: ['me'], then: onClose });
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent><form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (f.name.trim()) save.mutate(); }}>
+    <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent><Unsaved when={f.name !== (s?.name ?? '') || f.address !== (s?.address ?? '')} /><form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (f.name.trim()) save.mutate(); }}>
       <DialogHeader className="mb-0"><DialogTitle>{s ? 'Edit site' : 'New site'}</DialogTitle><DialogDescription>People choose the site by this name when they ask to join.</DialogDescription></DialogHeader>
       <Field label="Name" required><Input maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field><Field label="Address"><Input maxLength={240} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field>
       {s ? <Field label="State" hint="A finished site stays readable here. Nobody new can join it."><OptionSelect value={f.status} onValueChange={(v) => setF({ ...f, status: v as Site['status'] })} options={SITE_STATUSES.map((x) => ({ value: x, label: x === 'active' ? 'Work is going on' : 'Finished' }))} /></Field> : null}
-      <DialogFooter className="mt-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={f.name.trim().length < 2} loading={save.isPending}>Save</Button></DialogFooter>
+      <DialogFooter className="mt-2"><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><Button type="submit" disabled={f.name.trim().length < 2} loading={save.isPending}>Save</Button></DialogFooter>
     </form></DialogContent></Dialog>
   );
 }
@@ -94,12 +94,12 @@ function NewChat({ onClose }: { onClose: () => void }) {
   const [ids, setIds] = React.useState<string[]>([]);
   const save = useAction(() => api('/v1/chat/rooms', { method: 'POST', body: { siteId: site, name, companyIds: ids } }), { done: 'Chat started. The others can join now.', refresh: ['invitations', 'rooms'], then: onClose });
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent><form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+    <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent><Unsaved when={!!name.trim()} /><form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       <DialogHeader className="mb-0"><DialogTitle>Start a chat</DialogTitle><DialogDescription>Each company sees nothing until its own manager joins.</DialogDescription></DialogHeader>
       <Field label="Site"><OptionSelect value={site} placeholder="Choose a site" onValueChange={setSite} options={sites.filter((s) => s.status === 'active').map((s) => ({ value: s.id, label: s.name }))} /></Field>
       <Field label="Name"><Input maxLength={120} placeholder="All trades" value={name} onChange={(e) => setName(e.target.value)} /></Field>
       <fieldset><legend className="mb-1 text-sm font-medium">Invite</legend>{companies.data?.map((c) => <Checkbox key={c.id} label={c.name} checked={ids.includes(c.id)} onCheckedChange={(on) => setIds((x) => (on ? [...x, c.id] : x.filter((y) => y !== c.id)))} />)}</fieldset>
-      <DialogFooter className="mt-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={!site || name.trim().length < 2 || !ids.length} loading={save.isPending}>Start</Button></DialogFooter>
+      <DialogFooter className="mt-2"><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><Button type="submit" disabled={!site || name.trim().length < 2 || !ids.length} loading={save.isPending}>Start</Button></DialogFooter>
     </form></DialogContent></Dialog>
   );
 }
@@ -123,12 +123,12 @@ function TemplateDialog({ t, onClose }: { t: NewsTemplate | null; onClose: () =>
   const [f, setF] = React.useState({ name: t?.name ?? '', kind: t?.kind ?? ('general' as NewsKind), title: t?.title ?? '', body: t?.body ?? '', urgent: t?.urgent ?? false });
   const save = useAction(() => api(t ? `/v1/news-templates/${t.id}` : '/v1/news-templates', { method: t ? 'PUT' : 'POST', body: f }), { done: 'Template saved', refresh: ['templates'], then: onClose });
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent><form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
+    <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent><Unsaved when={f.name !== (t?.name ?? '') || f.title !== (t?.title ?? '') || f.body !== (t?.body ?? '')} /><form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); save.mutate(); }}>
       <DialogHeader className="mb-0"><DialogTitle>{t ? 'Edit template' : 'New template'}</DialogTitle><DialogDescription>Supervisors start from this and fill in the rest.</DialogDescription></DialogHeader>
       <Field label="Template name" required><Input maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field><Field label="About"><OptionSelect value={f.kind} onValueChange={(v) => setF({ ...f, kind: v as NewsKind })} options={Object.entries(NEWS_KIND_LABELS).map(([value, label]) => ({ value, label }))} /></Field>
       <Field label="Headline" required><Input maxLength={120} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field><Field label="Words" required><Textarea rows={4} maxLength={2000} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Field>
       <Switch label="Urgent" checked={f.urgent} onCheckedChange={(urgent) => setF({ ...f, urgent })} />
-      <DialogFooter className="mt-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={!f.name.trim() || !f.title.trim() || !f.body.trim()} loading={save.isPending}>Save</Button></DialogFooter>
+      <DialogFooter className="mt-2"><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><Button type="submit" disabled={!f.name.trim() || !f.title.trim() || !f.body.trim()} loading={save.isPending}>Save</Button></DialogFooter>
     </form></DialogContent></Dialog>
   );
 }

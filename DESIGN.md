@@ -91,6 +91,7 @@ A wheelbarrow in three shapes: tray with handle, leg, wheel. The wheel has Barro
 5. **Reuse, then extend.** Look in `packages/ui` first. Parts used by one app stay in that app.
 6. **Icons are lucide**, next to a word unless the meaning is certain.
 7. The focus ring is always visible, and a focused field stays clear of the bars.
+8. **One wrong click never loses words.** Put `<Unsaved when={...} />` in every dialog or sheet where people write, and make Cancel a `DialogClose`.
 
 ## Voice
 

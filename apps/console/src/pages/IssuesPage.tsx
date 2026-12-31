@@ -1,7 +1,7 @@
 import { ISSUE_KIND_LABELS, OUTCOMES, OUTCOME_LABELS, allWords, timeAgo, whenLabel, type Issue, type IssueDetail, type Outcome } from '@barrow/shared';
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Badge, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-  Field, FileList, Input, OptionSelect, PriorityBadge, Sheet, SheetContent, SheetDescription, SheetTitle, StatusChip, Textarea, Timeline, TimelineItem, ToggleGroup, ToggleGroupItem, useFormErrors,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, Badge, Button, Card, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Field, FileList, Input, OptionSelect, PriorityBadge, Sheet, SheetContent, SheetDescription, SheetTitle, StatusChip, Textarea, Timeline, TimelineItem, ToggleGroup, ToggleGroupItem, Unsaved, useFormErrors,
 } from '@barrow/ui';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CircleCheck, Hammer, MessageSquare, Phone, Share2, StickyNote, Trash2, TriangleAlert, UserRound } from 'lucide-react';
@@ -105,6 +105,7 @@ function Body({ i, onGone }: { i: IssueDetail; onGone: () => void }) {
       <section>
         <h3 className="mb-3 text-xl font-semibold">What happened</h3>
         <Timeline>{i.events.map((e, n) => { const v = EVENTS[e.type]; return <TimelineItem key={e.id} icon={v.icon} tone={e.type === 'closed' ? 'success' : 'neutral'} title={v.say(e.data)} time={whenLabel(e.createdAt, timeZone)} dateTime={e.createdAt} last={n === i.events.length - 1}>{typeof e.data.text === 'string' ? <p className="text-md text-fg">{e.data.text}</p> : null}<p>{e.actorName}</p></TimelineItem>; })}</Timeline>
+        <Unsaved when={!!text.trim()} />
         <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (text.trim()) say.mutate(text.trim()); }}><Input aria-label="Add a comment" placeholder="Add a comment" maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} /><Button type="submit" variant="secondary" disabled={!text.trim()} loading={say.isPending}>Send</Button></form>
       </section>
       {can('manager') ? <Button variant="ghost" className="self-start" onClick={() => setOpen('remove')}><Trash2 aria-hidden className="size-icon-md" />Remove, this was a mistake</Button> : null}
@@ -126,11 +127,12 @@ export function CloseIssue({ id, onClose }: { id: string; onClose: () => void })
   const save = useAction(() => api(`/v1/issues/${id}/close`, { method: 'POST', body: { outcome, doneNote } }), { done: 'Issue closed', refresh: ['issue', 'issues'], then: onClose });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent>
+      <Unsaved when={!!doneNote.trim()} />
       <form ref={form} noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); setTried(true); if (doneNote.trim()) save.mutate(); else showError(); }}>
         <DialogHeader className="mb-0"><DialogTitle>What was done?</DialogTitle><DialogDescription>The person who reported it sees this.</DialogDescription></DialogHeader>
         <Field label="Result"><OptionSelect value={outcome} onValueChange={setOutcome} options={OUTCOMES.map((o) => ({ value: o, label: OUTCOME_LABELS[o] }))} /></Field>
         <Field label="In a few words" required error={tried && !doneNote.trim() ? 'Write what was done.' : undefined}><Textarea rows={3} maxLength={1000} value={doneNote} onChange={(e) => setNote(e.target.value)} /></Field>
-        <DialogFooter className="mt-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" loading={save.isPending}>Close the issue</Button></DialogFooter>
+        <DialogFooter className="mt-2"><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><Button type="submit" loading={save.isPending}>Close the issue</Button></DialogFooter>
       </form>
     </DialogContent></Dialog>
   );
