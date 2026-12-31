@@ -4,6 +4,7 @@ import type { Recording } from '@barrow/shared';
 import { cn } from '../lib/cn';
 import { Button, IconButton, Spinner } from './button';
 import { Textarea } from './form';
+import { Unsaved } from './overlay';
 
 export const minutes = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 /** Only one recording talks at a time. */
@@ -85,6 +86,7 @@ export function VoiceNote({ recording: r, label, link = (p) => p, renew, onSave,
       <VoicePlayer src={link(r.url)} renew={renew} seconds={r.seconds} label={label} />
       {draft !== null ? (
         <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void run(() => onSave!(draft)); }}>
+          <Unsaved when={draft !== r.words} />
           <Textarea autoFocus aria-label="What was said" dir="auto" rows={4} maxLength={6000} value={draft} onChange={(e) => setDraft(e.target.value)} />
           <div className="flex gap-2"><Button type="submit" size="lg" loading={busy}>Save words</Button><Button size="lg" variant="ghost" onClick={() => setDraft(null)}>Cancel</Button></div>
         </form>

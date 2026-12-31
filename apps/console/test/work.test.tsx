@@ -12,7 +12,7 @@ vi.mock('../src/session', () => {
   const s = { companyId: 'c1', siteId: 's1', site: { id: 's1', areas: [] }, sites: [{ id: 's1', name: 'Harbour Lane', status: 'active', areas: [] }], can: () => true, today: '2026-03-14', timeZone: 'Pacific/Auckland', me: { user: { id: 'u' } } };
   return { useCompany: () => s, useSession: () => s };
 });
-import { CloseIssue } from '../src/pages/IssuesPage';
+import { CloseIssue, IssueSheet } from '../src/pages/IssuesPage';
 import { Compose, ReadersDialog } from '../src/pages/NewsPage';
 import { ToIssue } from '../src/pages/NotesPage';
 
@@ -24,7 +24,7 @@ beforeEach(() => {
     if (path.endsWith('/people')) return [{ userId: 'p1', name: 'Callum Reid', trade: 'Scaffolder' }];
     if (path.endsWith('/news-policy')) return { newsApproval: approval };
     if (path.endsWith('/readers')) return [{ userId: '1', name: 'Joe', employer: 'Builder', readAt: null }, { userId: '2', name: 'Mei', employer: 'Builder', readAt: '2026-03-13T20:00:00Z' }];
-    if (path.endsWith('/news-templates')) return [];
+    if (path.endsWith('/news-templates')) return [{ id: 't1', name: 'Crane lift', kind: 'general', title: 'Lift today', body: 'Keep clear', urgent: false }];
     return { issueId: 'i1' };
   });
 });
@@ -54,6 +54,28 @@ it('an issue cannot be closed without words', async () => {
   expect(posted()[0]).toEqual(['/v1/issues/i1/close', { method: 'POST', body: { outcome: 'fixed', doneNote: 'Rail is back' } }]);
 });
 
+it('asks before words about a fix are thrown away', async () => {
+  const close = vi.fn();
+  show(<CloseIssue id="i1" onClose={close} />);
+  await userEvent.type(screen.getByLabelText(/In a few words/), 'Rail is back');
+  await userEvent.keyboard('{Escape}');
+  expect(await screen.findByRole('alertdialog', { name: 'Throw away what you wrote?' })).toBeInTheDocument();
+  expect(close).not.toHaveBeenCalled();
+});
+
+it('asks before a comment in the issue panel is thrown away', async () => {
+  const close = vi.fn();
+  const at = '2026-03-14T09:00:00.000Z';
+  const issue = { id: 'i1', siteId: 's1', siteName: 'Harbour Lane', areaName: null, kind: 'damage', priority: 'normal', status: 'open', text: 'Broken rail', reporterName: 'Joe', reporterEmployer: null, reporterPhone: null, ownerUserId: null, ownerName: null, photos: [], files: [], recordings: [], outcome: null, doneNote: null, closedByName: null, closedAt: null, createdAt: at, updatedAt: at, events: [] };
+  call.mockImplementation(async (path: string) => (path.endsWith('/people') ? [] : issue));
+  show(<IssueSheet id="i1" onClose={close} />);
+  await userEvent.type(await screen.findByLabelText('Add a comment'), 'Waiting for parts');
+  await userEvent.keyboard('{Escape}');
+  await userEvent.click(await screen.findByRole('button', { name: 'Keep writing' }));
+  expect(close).not.toHaveBeenCalled();
+  expect(screen.getByLabelText('Add a comment')).toHaveValue('Waiting for parts');
+});
+
 describe('sending news', () => {
   it('sends the time as a moment in the time zone of the site', async () => {
     show(<Compose onClose={() => undefined} />);
@@ -77,6 +99,26 @@ describe('sending news', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Send news' }));
     await waitFor(() => expect(posted()).toHaveLength(1));
     expect(posted()[0]![1].body.happensAt).toBe('2026-03-15T18:00:00.000Z');
+  });
+  it('asks before Escape or Cancel throws the words away', async () => {
+    const close = vi.fn();
+    show(<Compose onClose={close} />);
+    await userEvent.type(screen.getByLabelText(/Headline/), 'Road closed');
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(await screen.findByRole('button', { name: 'Keep writing' }));
+    expect(close).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/Headline/)).toHaveValue('Road closed');
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Throw away' }));
+    expect(close).toHaveBeenCalledOnce();
+  });
+  it('a template that nobody changed is not lost work', async () => {
+    const close = vi.fn();
+    show(<Compose onClose={close} />);
+    await choose('Start from', 'Crane lift');
+    expect(screen.getByLabelText(/Headline/)).toHaveValue('Lift today');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(close).toHaveBeenCalledOnce();
   });
   it('says so on the button when a manager must check it first', async () => {
     approval = 'requires_approval';

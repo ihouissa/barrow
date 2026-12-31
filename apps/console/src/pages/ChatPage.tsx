@@ -1,5 +1,5 @@
 import { ISSUE_KIND_LABELS, allWords, clock, dayLabel, dayOf, type ChatMessage, type ChatRoom, type Issue, type IssueKind } from '@barrow/shared';
-import { Badge, Banner, Button, Card, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, IconButton, Input, OptionSelect, Textarea, cn, useChatScroll } from '@barrow/ui';
+import { Badge, Banner, Button, Card, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, IconButton, Input, OptionSelect, Textarea, Unsaved, cn, useChatScroll } from '@barrow/ui';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Send, Trash2, TriangleAlert } from 'lucide-react';
 import * as React from 'react';
@@ -93,12 +93,13 @@ export function ShareIssue({ issue, onClose }: { issue: Issue; onClose: () => vo
   const share = useAction(() => api(`/v1/chat/rooms/${chosen}/share-issue`, { method: 'POST', body: { issueId: issue.id, note } }), { done: 'Shared in chat', refresh: ['messages', 'rooms', 'issue'], then: onClose });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent>
+      <Unsaved when={!!note.trim()} />
       <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); if (chosen) share.mutate(); }}>
         <DialogHeader className="mb-0"><DialogTitle>Share in chat</DialogTitle><DialogDescription>{others ? `${others} will see the kind, the place and these words.` : 'The other companies will see the kind, the place and these words.'} Not the photos or recordings, and not who reported it.</DialogDescription></DialogHeader>
         <p className="rounded-md bg-surface-inset p-3">{allWords(issue.text, issue.recordings.find((r) => r.stage === 'before')) || 'Voice recording'}</p>
         {rooms.data?.length === 0 ? <Banner tone="warning">There is no chat to share it in yet.</Banner> : <Field label="Chat"><OptionSelect value={chosen} onValueChange={setRoom} options={(rooms.data ?? []).map((r) => ({ value: r.id, label: r.name }))} /></Field>}
         <Field label="Message"><Input maxLength={500} placeholder="What do you need from them?" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-        <DialogFooter className="mt-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" disabled={!chosen} loading={share.isPending}>Share</Button></DialogFooter>
+        <DialogFooter className="mt-2"><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><Button type="submit" disabled={!chosen} loading={share.isPending}>Share</Button></DialogFooter>
       </form>
     </DialogContent></Dialog>
   );

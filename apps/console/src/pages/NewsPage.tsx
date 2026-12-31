@@ -1,5 +1,5 @@
 import { NEWS_KIND_LABELS, onSite, timeAgo, whenLabel, type NewsKind, type NewsStats, type NewsTemplate, type Role } from '@barrow/shared';
-import { Badge, Banner, Button, Card, DayInput, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, Input, OptionSelect, StatusChip, Switch, Textarea, useFormErrors } from '@barrow/ui';
+import { Badge, Banner, Button, Card, DayInput, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Field, Input, OptionSelect, StatusChip, Switch, Textarea, Unsaved, useFormErrors } from '@barrow/ui';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarClock, Check, OctagonAlert, Send, X } from 'lucide-react';
 import * as React from 'react';
@@ -87,9 +87,13 @@ export function Compose({ onClose }: { onClose: () => void }) {
   // News keeps one moment, not a day by itself. Without a time the chosen day would be lost.
   const needsTime = f.day !== today && !f.time;
   const send = useAction(() => api('/v1/news', { method: 'POST', body: { siteId: f.site || null, kind: f.kind, urgent: f.urgent, title: f.title, body: f.body, happensAt: f.time ? onSite(f.day, f.time, timeZone).toISOString() : null, includeSubcontractors: f.subs } }), { done: waits ? 'Waiting for approval' : 'News sent', refresh: ['news'], then: onClose });
+  // A template that nobody changed is not lost work.
+  const from = templates.data?.find((t) => t.id === f.template);
+  const written = f.title !== (from?.title ?? '') || f.body !== (from?.body ?? '');
   const pick = (id: string) => { const t = templates.data?.find((x) => x.id === id); setF((x) => ({ ...x, template: id, ...(t ? { kind: t.kind, title: t.title, body: t.body, urgent: t.urgent } : {}) })); };
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}><DialogContent className="max-w-xl">
+      <Unsaved when={written} />
       <form ref={form} noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); setTried(true); if (f.title.trim() && f.body.trim() && !needsTime) send.mutate(); else showError(); }}>
         <DialogHeader className="mb-0"><DialogTitle>Send news</DialogTitle><DialogDescription>It reaches phones at once. Each person presses a button when they have read it.</DialogDescription></DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -101,7 +105,7 @@ export function Compose({ onClose }: { onClose: () => void }) {
         <Field label="What do people need to know?" required error={tried && !f.body.trim() ? 'Write a few words.' : undefined}><Textarea rows={4} maxLength={2000} value={f.body} onChange={(e) => set('body')(e.target.value)} /></Field>
         <div className="grid gap-4 sm:grid-cols-2"><Field label="Day"><DayInput value={f.day} onValueChange={set('day')} /></Field><Field label="Time, if it has one" hint="Puts it on the day sheet." error={tried && needsTime ? 'Add a time, or people will not see the day. For a whole day, use the time it starts.' : undefined}><Input type="time" value={f.time} onChange={(e) => set('time')(e.target.value)} /></Field></div>
         <div><Switch label="Urgent" hint="Stands out, ignores topic choices, and goes by email too." checked={f.urgent} onCheckedChange={set('urgent')} /><Switch label="Include subcontractors" checked={f.subs} onCheckedChange={set('subs')} /></div>
-        <DialogFooter className="mt-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button type="submit" variant={f.urgent && !waits ? 'danger' : 'primary'} loading={send.isPending}>{waits ? 'Send for approval' : f.urgent ? 'Send urgent news' : 'Send news'}</Button></DialogFooter>
+        <DialogFooter className="mt-2"><DialogClose asChild><Button variant="ghost">Cancel</Button></DialogClose><Button type="submit" variant={f.urgent && !waits ? 'danger' : 'primary'} loading={send.isPending}>{waits ? 'Send for approval' : f.urgent ? 'Send urgent news' : 'Send news'}</Button></DialogFooter>
       </form>
     </DialogContent></Dialog>
   );
