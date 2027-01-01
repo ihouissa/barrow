@@ -42,6 +42,21 @@ describe('joining a site', () => {
     expect((await decide({ ...p, id: p.uid }, harbour, 'approve', {})).status).toBe(200);
     expect((await t.as(p, 'GET', '/v1/notes')).status).toBe(200);
   });
+  it('a "no" for one site leaves the request for another site waiting, and the manager can still answer it', async () => {
+    const p = await known('Tia Twosites');
+    await ask(p, harbour);
+    await ask(p, millbrook);
+    const sitesWaiting = async () => (await t.as(P.manager, 'GET', '/v1/admin/join-requests')).json.filter((r: any) => r.userId === p.uid).map((r: any) => [r.siteName, r.currentRole]);
+    expect(await sitesWaiting()).toHaveLength(2);
+    expect((await decide({ ...p, id: p.uid }, harbour, 'reject')).status).toBe(200);
+    expect(await sitesWaiting()).toEqual([[expect.stringContaining('Millbrook'), null]]);
+    expect((await t.as(p, 'GET', '/v1/notes', undefined, BUILDER)).status).toBe(403);
+    expect((await decide({ ...p, id: p.uid }, millbrook, 'approve', { role: 'subcontractor' })).status).toBe(200);
+    expect(await sitesWaiting()).toEqual([]);
+    const me = (await t.as(p, 'GET', '/v1/me')).json;
+    expect(me.memberships[0]).toMatchObject({ role: 'subcontractor', status: 'active', sites: [{ id: millbrook }] });
+    expect(me.requests).toMatchObject([{ siteId: harbour, status: 'rejected' }]);
+  });
   it('nobody can choose their own role or approve themselves', async () => {
     const p = await known('Climber');
     await ask(p, harbour, { role: 'manager', status: 'active' });
