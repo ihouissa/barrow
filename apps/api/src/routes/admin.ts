@@ -23,7 +23,7 @@ export const adminRoutes: ZPlugin = async (app) => {
   }, async (req) => withContext(db, dbContext(req.auth), async (trx) =>
     (await sql<any>`select sm.site_id, sm.requested_at, s.name as site_name, m.*, u.email from site_members sm join sites s on s.id = sm.site_id
       join memberships m on m.company_id = sm.company_id and m.user_id = sm.user_id join users u on u.id = sm.user_id
-      where sm.company_id = ${req.auth.companyId} and sm.status = 'pending' and m.status in ('pending','active') order by sm.requested_at`.execute(trx)).rows
+      where sm.company_id = ${req.auth.companyId} and sm.status = 'pending' and m.status <> 'suspended' order by sm.requested_at`.execute(trx)).rows
       .map((r) => ({ ...toPerson(r), siteId: r.site_id, siteName: r.site_name, requestedAt: r.requested_at, currentRole: r.status === 'active' ? r.role : null }))));
 
   const requestParam = z.object({ siteId: uuid, userId: uuid });
@@ -38,8 +38,9 @@ export const adminRoutes: ZPlugin = async (app) => {
       if (r.status !== 'pending') throw conflict('already_decided', 'Somebody already decided on this request');
       if (m.status === 'suspended') throw conflict('suspended', 'Give this person access again in People first');
       await sql`update site_members set status = ${approve ? 'active' : 'rejected'}, decided_by = ${a.userId}, decided_at = now() where site_id = ${siteId} and user_id = ${userId}`.execute(trx);
-      // The first site also decides on the person. Later sites leave their role alone.
-      const isNew = m.status === 'pending';
+      // The first "yes" also decides on the person. Later sites leave their role alone.
+      // 'rejected' counts as new: a "no" for one site must not lose what they asked for another site.
+      const isNew = m.status !== 'active';
       if (isNew) await sql`update memberships set status = ${approve ? 'active' : 'rejected'}, role = ${role ?? m.role}, updated_at = now() where id = ${m.id}`.execute(trx);
       await audit(trx, actorOf(a), approve ? 'member.approved' : 'member.rejected', { targetType: 'user', targetId: userId, metadata: { person: m.full_name, site: r.site_name, role: approve ? (isNew ? role : m.role) : undefined } });
       return { sub: m.keycloak_sub as string, isNew };
